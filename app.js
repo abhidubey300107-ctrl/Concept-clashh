@@ -102,6 +102,9 @@
     S.psub=c.subjectId;S.pcls=c.classNo;S.pstr=c.streamId;
     S.vsub=c.subjectId;S.vcls=c.classNo;S.vstr=c.streamId;
   }
+  function allChaptersHTML(){
+    return SYL.getSubjects().map(sub=>`<div style="margin-top:10px"><b style="color:#c4b5fd">${esc(sub.name)}</b>${sub.classes.map(cl=>cl.streams.map(st=>`<div class="sub" style="margin-top:7px;color:#93c5fd">Class ${cl.classNo} • ${esc(st.name)}</div><div class="chips">${st.chapters.map(c=>`<button class="chip ${S.c1===c.id?'on':''}" data-a="pick" data-k="c1" data-v="${esc(c.id)}">${esc(c.title)}</button>`).join('')}</div>`).join('')).join('')}</div>`).join('');
+  }
   function blockIfNoQuestions(ids){
     for(const id of ids){
       const c=SYL.getChapter(id);
@@ -264,7 +267,8 @@
         <p class="sub">Every chapter has its own database. Add questions, topics or new chapters anytime — changes save in this browser instantly, with no rebuild. Use Export JSON to back up your additions.</p>
         <div class="g2"><button class="chip" data-a="dbExport">Export JSON</button><button class="chip" data-a="dbImportOpen">Import JSON</button></div>
         ${S.vmsg?`<div class="${S.vmsg.startsWith('Error')?'err':'okmsg'}">${esc(S.vmsg)}</div>`:''}
-      </div></div>`;
+      </div>
+      <details class="panel syl-all"><summary style="cursor:pointer;color:#c4b5fd;font-weight:700">FULL SYLLABUS OUTLINE — ${all.length} chapters, ${SYL.getTopicCount()} topics</summary>${allChaptersHTML()}</details></div>`;
     } else if(S.scr==='battle'){
       const r=S.rm,solo=r.mode==='solo';
       if(S.cd>0){
@@ -344,7 +348,7 @@
     else if(a==='md'){S.mode=v;S.pmsg='';render();}
     else if(a==='pick'){
       S[b.dataset.k]=v;S.pmsg='';
-      const c=SYL.getChapter(v);if(c){S.psub=c.subjectId;S.pcls=c.classNo;S.pstr=c.streamId;if(S.scr==='syllabus')S.openCh=c.id;}
+      const c=SYL.getChapter(v);if(c){S.psub=S.vsub=c.subjectId;S.pcls=S.vcls=c.classNo;S.pstr=S.vstr=c.streamId;if(S.scr==='syllabus')S.openCh=c.id;}
       render();
     }
     else if(a==='pickNav'){

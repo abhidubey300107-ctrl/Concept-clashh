@@ -88,6 +88,7 @@
                 chapters: [
                   { id: 'chem11-basic', title: 'Some Basic Concepts of Chemistry', topics: ['Importance and scope of chemistry', 'Laws of chemical combination', 'Atomic and molecular masses', 'Mole concept and molar mass', 'Stoichiometry and limiting reagent', 'Concentration terms'] },
                   { id: 'chem-atom', title: 'Structure of Atom', topics: ['Discovery of subatomic particles', 'Atomic models', 'Bohr model and hydrogen spectrum', 'Dual nature and de Broglie relation', 'Heisenberg uncertainty principle', 'Quantum numbers and orbitals', 'Electronic configuration and Aufbau principles'] },
+                  { id: 'chem11-states', title: 'States of Matter', topics: ['Intermolecular forces and thermal energy', 'Gaseous state and gas laws', 'Ideal gas equation', 'Kinetic molecular theory of gases', 'Liquefaction of gases', 'Liquid state and properties'] },
                   { id: 'chem11-thermodynamics', title: 'Thermodynamics', topics: ['System and surroundings', 'First law of thermodynamics', 'Enthalpy and heat capacity', "Hess's law", 'Entropy and spontaneity', 'Gibbs free energy'] },
                   { id: 'chem11-equilibrium', title: 'Equilibrium', topics: ['Chemical equilibrium and equilibrium constant', "Le Chatelier's principle", 'Ionic equilibrium', 'Acids, bases and salts', 'pH and buffers', 'Solubility product'] },
                   { id: 'chem11-redox', title: 'Redox Reactions', topics: ['Oxidation and reduction', 'Oxidation numbers', 'Balancing redox reactions', 'Types of redox reactions'] }
@@ -100,7 +101,8 @@
                   { id: 'chem11-bonding', title: 'Chemical Bonding and Molecular Structure', topics: ['Ionic and covalent bonding', 'Lewis structures', 'VSEPR theory', 'Valence bond theory and hybridisation', 'Molecular orbital theory', 'Bond parameters', 'Hydrogen bonding'] },
                   { id: 'chem11-hydrogen', title: 'Hydrogen', topics: ['Position of hydrogen in periodic table', 'Isotopes of hydrogen', 'Hydrides', 'Water and hydrogen peroxide', 'Hydrogen as a fuel'] },
                   { id: 'chem11-sblock', title: 'The s-Block Elements', topics: ['Group 1 and Group 2 elements', 'Alkali and alkaline earth metals', 'Properties and compounds', 'Biological importance'] },
-                  { id: 'chem11-pblock', title: 'The p-Block Elements', topics: ['Group 13 and 14 elements', 'Boron and carbon families', 'Trends in properties', 'Important compounds'] }
+                  { id: 'chem11-pblock', title: 'The p-Block Elements', topics: ['Group 13 and 14 elements', 'Boron and carbon families', 'Trends in properties', 'Important compounds'] },
+                  { id: 'chem11-environmental', title: 'Environmental Chemistry', topics: ['Environmental pollution', 'Atmospheric pollution and photochemical smog', 'Water pollution and purification', 'Soil and industrial waste management', 'Green chemistry'] }
                 ]
               },
               {
@@ -118,6 +120,7 @@
               {
                 id: 'physical', name: 'Physical Chemistry',
                 chapters: [
+                  { id: 'chem12-solid', title: 'Solid State', topics: ['Classification of solids', 'Crystal lattices and unit cells', 'Packing efficiency and density', 'Imperfections in solids', 'Electrical and magnetic properties'] },
                   { id: 'chem12-solutions', title: 'Solutions', topics: ['Types of solutions', 'Solubility', "Raoult's law", 'Colligative properties', 'Abnormal molar mass', "Van't Hoff factor"] },
                   { id: 'chem12-electrochemistry', title: 'Electrochemistry', topics: ['Electrochemical cells', 'Nernst equation', 'Gibbs energy and equilibrium', 'Conductance of electrolytic solutions', "Kohlrausch's law", 'Electrolysis and batteries'] },
                   { id: 'chem12-kinetics', title: 'Chemical Kinetics', topics: ['Rate of reaction', 'Factors affecting rate', 'Rate law and order', 'Integrated rate equations', 'Half-life', 'Temperature dependence and Arrhenius equation', 'Collision theory'] },
