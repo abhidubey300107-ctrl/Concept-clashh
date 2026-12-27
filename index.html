@@ -81,6 +81,22 @@
     .modal-bg { position:fixed; inset:0; background:rgba(2,6,23,.82); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
     .modal { width:100%; max-width:480px; background:var(--card); border-top:1px solid var(--bdr); border-radius:20px 20px 0 0; padding:18px 16px 26px; display:flex; flex-direction:column; gap:12px; }
     .err { background:rgba(239,68,68,.18); color:#fca5a5; padding:8px 10px; border-radius:8px; font-size:.8rem; }
+    .okmsg { background:rgba(16,185,129,.18); color:#6ee7b7; padding:8px 10px; border-radius:8px; font-size:.8rem; }
+    .ch-wrap { display:flex; flex-direction:column; gap:6px; }
+    .ch-row { display:flex; gap:6px; align-items:stretch; }
+    .ch-item { flex:1; min-width:0; }
+    .ch-item b { display:block; margin-top:4px; }
+    .ch-qbtn { flex-shrink:0; background:var(--elev); border:1px solid var(--bdr); border-radius:12px; padding:8px 10px; font-size:.72rem; font-weight:700; color:#c4b5fd; white-space:nowrap; }
+    .ch-db { background:var(--bg); border:1px solid var(--bdr); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .ch-db .chip.static { cursor:default; }
+    .qdb-item { background:var(--card); border:1px solid var(--bdr); border-radius:10px; padding:9px 10px; font-size:.82rem; }
+    .qdb-item summary { cursor:pointer; font-weight:600; line-height:1.35; }
+    .qdb-item .sub { line-height:1.5; margin-top:6px; }
+    .syl-tools { display:flex; flex-direction:column; gap:9px; }
+    .form-grid { display:flex; flex-direction:column; gap:9px; }
+    .form-row { display:flex; align-items:center; gap:8px; }
+    .form-row label { width:92px; flex-shrink:0; font-size:.76rem; color:var(--mut); }
+    .modal { max-height:88vh; overflow-y:auto; }
   </style>
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -89,6 +105,8 @@
 <body>
   <div class="shell"><div class="frame" id="root"></div></div>
   <script src="questions.js"></script>
+  <script src="syllabus-data.js"></script>
+  <script src="question-db.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
