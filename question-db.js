@@ -23,7 +23,8 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(custom)); } catch (_) {}
   }
 
-  /* Existing questions stay in questions.js; connect them to syllabus chapters by id. */
+  /* Seed questions come from questions.js (legacy CC_CHAPTERS) and the
+     curated NEET bank in neet-questions.js (CC_NEET_QUESTIONS). */
   const seed = {};
   const legacy = Array.isArray(window.CC_CHAPTERS) ? window.CC_CHAPTERS : [];
   legacy.forEach(ch => {
@@ -32,8 +33,23 @@
     seed[ch.id] = ch.questions.map(q => ({
       id: q.id || ('seed-' + ch.id + '-' + Math.random().toString(36).slice(2)),
       q: q.q, opts: Array.isArray(q.opts) ? q.opts.slice() : [],
-      ans: +q.ans || 0, exp: q.exp || '', diff: q.diff || 'medium'
+      ans: +q.ans || 0, exp: q.exp || '', diff: q.diff || 'medium',
+      topic: q.topic || undefined
     }));
+  });
+  const curated = window.CC_NEET_QUESTIONS && typeof window.CC_NEET_QUESTIONS === 'object'
+    ? window.CC_NEET_QUESTIONS : {};
+  Object.keys(curated).forEach(chId => {
+    if (!SYL.getChapter(chId) || !Array.isArray(curated[chId])) return;
+    const existing = seed[chId] || [];
+    const known = new Set(existing.map(q => q.id));
+    curated[chId].forEach(raw => {
+      const q = normalizeQuestion(raw, chId);
+      if (!q || known.has(q.id)) return;
+      known.add(q.id);
+      existing.push(q);
+    });
+    seed[chId] = existing;
   });
 
   let custom = loadCustom();
@@ -63,6 +79,14 @@
   }
 
   function count(chapterId) { return getQuestions(chapterId).length; }
+
+  function getBonusTopics(chapterId) {
+    const s = new Set();
+    (seed[chapterId] || []).forEach(q => { if (q.topic) s.add(q.topic); });
+    return Array.from(s);
+  }
+
+  function getSeedBank() { return seed; }
 
   function addQuestion(chapterId, data) {
     if (!SYL.getChapter(chapterId)) return null;
@@ -125,7 +149,36 @@
 
   window.CC_QUESTION_DB = {
     getQuestions, count, addQuestion, addQuestions, deleteQuestion,
-    exportBank, importBank, allChapterCounts,
+    exportBank, importBank, allChapterCounts, getBonusTopics, getSeedBank,
+    getCustomBank: () => custom,
+    replaceCustomBank: bank => {
+      custom = {};
+      if (bank && typeof bank === 'object' && !Array.isArray(bank)) {
+        Object.keys(bank).forEach(chId => {
+          if (!SYL.getChapter(chId) || !Array.isArray(bank[chId])) return;
+          const list = bank[chId].map(raw => normalizeQuestion(raw, chId)).filter(Boolean);
+          if (list.length) custom[chId] = list;
+        });
+      }
+      saveCustom();
+      return custom;
+    },
+    mergeCustomBank: bank => {
+      let added = 0;
+      if (bank && typeof bank === 'object' && !Array.isArray(bank)) {
+        Object.keys(bank).forEach(chId => {
+          if (!SYL.getChapter(chId) || !Array.isArray(bank[chId])) return;
+          bank[chId].forEach(raw => {
+            const q = normalizeQuestion(raw, chId);
+            if (!q || (custom[chId] || []).some(x => x.id === q.id)) return;
+            custom[chId] = (custom[chId] || []).concat([q]);
+            added++;
+          });
+        });
+      }
+      if (added) saveCustom();
+      return added;
+    },
     getSeedCount: chapterId => (seed[chapterId] || []).length,
     getCustomCount: chapterId => (custom[chapterId] || []).length
   };
