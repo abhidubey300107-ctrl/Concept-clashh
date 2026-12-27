@@ -331,6 +331,15 @@
     get id() { return tree.id; },
     get name() { return tree.name; },
     getSubjects, allChapters, getChapter, addChapter, addTopic,
+    getCustomData: () => JSON.parse(JSON.stringify(custom)),
+    replaceCustomData(data) {
+      custom = {
+        chapters: data && Array.isArray(data.chapters) ? data.chapters : [],
+        topics: data && Array.isArray(data.topics) ? data.topics : []
+      };
+      persist(); rebuild();
+      return custom;
+    },
     getChapterCount: () => allChapters().length,
     getTopicCount: () => allChapters().reduce((n, c) => n + c.topics.length, 0),
     getStream(subjectId, classNo, streamId) {
