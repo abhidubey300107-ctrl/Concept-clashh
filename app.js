@@ -242,7 +242,7 @@
   function start(r){
     if(!r||!r.q1?.length)return;
     clrB();if(!r.live)clrBt();
-    S.rm=r;S.scr='battle';S.cd=3;S.left=r.sec||MSEC;S.qi=0;S.a1=[];S.a2=[];S.pk=null;S.ts=null;S.stk=0;S.bestStk=0;S.rf='all';
+    S.rm=r;S.scr='battle';S.cd=3;S.left=r.sec||MSEC;S.qi=0;S.a1=new Array(r.q1.length).fill(null);S.a2=[];S.skip={};S.pk=null;S.ts=null;S.stk=0;S.bestStk=0;S.rf='all';
     if(r.live)watchLiveBattle(r.code);
     else if(r.mode!=='solo'&&r.mode!=='vault'&&typeof BroadcastChannel!=='undefined'){ch=new BroadcastChannel('cc_'+r.code);ch.onmessage=e=>{if(e.data?.t==='P'&&S.rm?.rem){S.a2=e.data.a;hud();}};}
     render();cdLoop();
