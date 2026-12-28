@@ -47,6 +47,7 @@
       ['Boat speed is 5 m/s in still water, river flows at 3 m/s. Min time to cross 100 m:',['20 s','25 s','33.3 s','12.5 s'],0,'Steering perpendicular gives t_min = width / v_boat = 100 / 5 = 20 s.','hard']
     ]}
   ];
+if (Array.isArray(window.EXTRA_CHAPTERS)) RAW.push(...window.EXTRA_CHAPTERS);
   window.CC_CHAPTERS = RAW.map(c => ({ ...c, questions: c.items.map((it, i) => ({ id:`${c.id}-${i}`, q:it[0], opts:it[1], ans:it[2], exp:it[3], diff:it[4] })) }));
   window.CC_GET_CH = id => window.CC_CHAPTERS.find(c => c.id === id) || window.CC_CHAPTERS[0];
 })();
