@@ -97,7 +97,7 @@
     user:load(SK,{...GUEST}),bm:load(BK,[]),trk:loadTrk(),tp:load(TPK,{}),
     scr:'home',tab:'create',mode:'same',c1:defC1,c2:defC2,qn:10,flt:'all',top:'all',rf:'all',inv:'Diya_Med',
     wr:null,jn:null,jc:'',rm:null,cd:3,left:MSEC,qi:0,a1:[],a2:[],pk:null,ts:null,stk:0,bestStk:0,qs:0,res:null,
-    au:false,at:'reg',ae:'NEET',err:'',busy:false,
+    au:false,at:'log',ae:'NEET',err:'',busy:false,
     liveUser:null,students:[],chatWith:null,msgs:[],oppLive:null,jErr:''
   };
 
