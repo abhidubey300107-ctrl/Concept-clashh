@@ -1,7 +1,7 @@
-(function(){
+ (function(){
   const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const $=id=>document.getElementById(id),CH=window.CC_CHAPTERS||[],getCh=window.CC_GET_CH;
-  const MSEC=180,UK='cc_u2',SK='cc_s2',RK='cc_r2',BK='cc_bm2',TK='cc_tr2',TPK='cc_tp2';
+  const MSEC=180,SK='cc_s2',RK='cc_r2',BK='cc_bm2',TK='cc_tr2',TPK='cc_tp2';
   const CH_WT={
     'bio-living-world':'~1-2 Qs/yr','bio-biological-classification':'~2-3 Qs/yr',
     'bio-plant-kingdom':'~2-3 Qs/yr','bio-animal-kingdom':'~3-4 Qs/yr',
@@ -57,12 +57,16 @@
     if(p.length<lim){const u=new Set(p.map(x=>x.id));p.push(...shuf(qs.filter(x=>!u.has(x.id)),s+51).slice(0,lim-p.length));}
     return shuf(p.slice(0,lim),s+79);
   }
+  function findQsByIds(ids){
+    const map=new Map();CH.forEach(c=>(c.questions||[]).forEach(q=>map.set(q.id,{...q,_ch:c})));
+    return (ids||[]).map(id=>map.get(id)).filter(Boolean);
+  }
   const cPts=(ok,t)=>!ok?0:100+Math.round(50*((18-Math.max(.3,Math.min(t,18)))/18));
   function sum(a,tot){
     const sc=a.reduce((s,x)=>s+x.pts,0),ok=a.filter(x=>x.ok).length,tt=a.reduce((s,x)=>s+x.sec,0),dv=tot||a.length||1;
     return {score:sc,neet:a.reduce((s,x)=>s+(x.ok?4:-1),0),maxNeet:dv*4,correct:ok,acc:Math.round((ok/dv)*100),avgSec:a.length?+(tt/a.length).toFixed(1):0,totalSec:+tt.toFixed(1)};
   }
-  const win=(a,b)=>a.score!==b.score?(a.score>b.score?'p1':'p2'):a.acc!==b.acc?(a.acc>b.acc?'p1':'p2'):a.totalSec!==b.totalSec?(a.totalSec<b.totalSec?'p1':'p2'):'draw';
+  const win=(a,b)=>a.score!==b.score?(a.score>b.score?'p1':'p2'):a.isLive||b.isLive?'draw':a.acc!==b.acc?(a.acc>b.acc?'p1':'p2'):a.totalSec!==b.totalSec?(a.totalSec<b.totalSec?'p1':'p2'):'draw';
   const fmt=s=>`${String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
   const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch{return d;}};
   const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
@@ -85,12 +89,78 @@
     const list=Object.entries(S.tp||{}).filter(([,v])=>v.t>=3).map(([topic,v])=>({topic,acc:Math.round((v.ok/v.t)*100),t:v.t,chId:v.chId})).filter(x=>x.acc<80).sort((a,b)=>(a.acc-b.acc)||(b.t-a.t));
     return list[0]||null;
   }
+
   const RIV=[{u:'Diya_Med',ex:'NEET',acc:82,spd:8.4},{u:'Rohan_JEE',ex:'JEE',acc:85,spd:7.9},{u:'Ananya_AIIMS',ex:'NEET',acc:76,spd:9.5},{u:'Kabir_IIT',ex:'JEE',acc:88,spd:7.2}];
   const GUEST={username:'Aarav_NEET',exam:'NEET',av:'🩺',isGuest:true,stats:{matches:12,wins:8,xp:1840,bestScore:1380}};
   const defC1=CH[0]?.id||'bio-living-world',defC2=CH[1]?.id||defC1;
-  const S={user:load(SK,{...GUEST}),bm:load(BK,[]),trk:loadTrk(),tp:load(TPK,{}),scr:'home',tab:'create',mode:'same',c1:defC1,c2:defC2,qn:10,flt:'all',top:'all',rf:'all',inv:'Diya_Med',wr:null,jn:null,jc:'',rm:null,cd:3,left:MSEC,qi:0,a1:[],a2:[],pk:null,ts:null,stk:0,bestStk:0,qs:0,res:null,au:false,at:'reg',ae:'NEET',err:''};
-  let tIv=null,bIv=null,cdT=null,ch=null;
-  const clr=()=>{clearInterval(tIv);clearInterval(bIv);clearTimeout(cdT);if(ch){ch.close();ch=null;}};
+  const S={
+    user:load(SK,{...GUEST}),bm:load(BK,[]),trk:loadTrk(),tp:load(TPK,{}),
+    scr:'home',tab:'create',mode:'same',c1:defC1,c2:defC2,qn:10,flt:'all',top:'all',rf:'all',inv:'Diya_Med',
+    wr:null,jn:null,jc:'',rm:null,cd:3,left:MSEC,qi:0,a1:[],a2:[],pk:null,ts:null,stk:0,bestStk:0,qs:0,res:null,
+    au:false,at:'reg',ae:'NEET',err:'',busy:false,
+    liveUser:null,students:[],chatWith:null,msgs:[],oppLive:null,jErr:''
+  };
+
+  let tIv=null,bIv=null,cdT=null,ch=null,stUnsub=null,chatUnsub=null,btUnsub=null,liveInit=false;
+  const clrB=()=>{clearInterval(tIv);clearInterval(bIv);clearTimeout(cdT);if(ch){ch.close();ch=null;}};
+  const clrBt=()=>{if(btUnsub){btUnsub();btUnsub=null;}};
+  const clrChat=()=>{if(chatUnsub){chatUnsub();chatUnsub=null;}};
+  const clr=()=>{clrB();clrBt();};
+
+  function authErr(e){
+    const c=e?.code||'';
+    if(c==='auth/email-already-in-use')return 'Email already registered. Try Log In.';
+    if(c==='auth/invalid-email')return 'Enter a valid email address.';
+    if(c==='auth/weak-password')return 'Password must be at least 6 characters.';
+    if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found')return 'Wrong email or password.';
+    return e?.message||'Could not sign in.';
+  }
+
+  function startStudentsWatch(){
+    if(stUnsub||!window.Live||!S.liveUser)return;
+    stUnsub=window.Live.watchStudents(list=>{
+      S.students=list.sort((a,b)=>((b.online?1:0)-(a.online?1:0))||String(a.name||'').localeCompare(String(b.name||'')));
+      if(S.scr==='chat'&&!S.chatWith)render();
+    });
+  }
+  function stopStudentsWatch(){if(stUnsub){stUnsub();stUnsub=null;}S.students=[];}
+
+  function initLive(){
+    if(liveInit||!window.Live)return;liveInit=true;
+    window.Live.onAuth(u=>{
+      S.liveUser=u||null;
+      if(u){
+        const ex=load(SK,{...GUEST});
+        S.user={...ex,username:u.displayName||u.email?.split('@')[0]||ex.username,email:u.email||'',uid:u.uid,isGuest:false,stats:ex.stats||{matches:0,wins:0,xp:100,bestScore:0}};
+        save(SK,S.user);startStudentsWatch();
+      } else {
+        stopStudentsWatch();clrChat();S.chatWith=null;S.msgs=[];
+        if(!S.user.isGuest)S.user={...GUEST};
+      }
+      render();
+    });
+  }
+  if(window.Live)initLive();else window.addEventListener('live-ready',initLive,{once:true});
+
+  function renderMsgsHtml(){
+    if(!S.msgs.length)return `<div class="sub" style="text-align:center;margin:auto">Say hi or tap <b>⚔️ Battle</b> to challenge ${esc(S.chatWith?.name||'them')}!</div>`;
+    const my=S.liveUser?.uid;
+    return S.msgs.map(m=>{
+      const me=m.senderId===my;
+      const invBox=m.type==='battle_invite'&&m.roomCode?`<div class="msg-inv"><b style="color:#fbbf24">⚔️ Room: ${esc(m.roomCode)}</b>${!me?`<button class="btn-blue" style="padding:7px" data-a="joinInv" data-v="${esc(m.roomCode)}">Join Live Battle</button>`:`<span class="sub">Waiting for opponent...</span>`}</div>`:'';
+      return `<div class="msg ${me?'me':'them'}"><div>${esc(m.text)}</div>${invBox}</div>`;
+    }).join('');
+  }
+  function updateChatMsgs(){
+    const box=$('chatMsgs');if(!box)return;
+    box.innerHTML=renderMsgsHtml();box.scrollTop=box.scrollHeight;
+  }
+  function openChat(st){
+    clrChat();S.chatWith=st;S.msgs=[];S.scr='chat';render();
+    if(window.Live&&S.liveUser){
+      chatUnsub=window.Live.watchChat(st.uid,list=>{S.msgs=list;updateChatMsgs();});
+    }
+  }
 
   function mkRoom(mode,c1,c2,inv,qn,flt,top){
     const cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=mode==='demo'?'DEMO-1V1':'CC-'+Array.from({length:4},()=>cs[Math.floor(Math.random()*cs.length)]).join('');
@@ -99,14 +169,55 @@
     const n=qn||S.qn||10,f=flt||S.flt||'all',t=top||S.top||'all';
     const q1=pickQ(filterQ(ch1.questions,f,t),sd,n),q2=mode==='same'?q1:pickQ(filterQ((ch2||ch1).questions,f,'all'),sd+500,n);
     const rv=RIV.find(r=>r.u.toLowerCase()===(inv||'').trim().toLowerCase())||RIV[0];
-    const r={code,mode,qn:q1.length,flt:f,top:t,sec:q1.length*18,host:{username:S.user.username,exam:S.user.exam,chapterId:ch1.id,chapterTitle:ch1.title},guest:mode==='solo'?null:{username:(inv||'').trim()||rv.u,exam:rv.ex,chapterId:(ch2||ch1).id,chapterTitle:(ch2||ch1).title,isBot:true,profile:rv},q1,q2,rem:false};
+    const r={code,mode,qn:q1.length,flt:f,top:t,sec:q1.length*18,host:{username:S.user.username,exam:S.user.exam,chapterId:ch1.id,chapterTitle:ch1.title},guest:mode==='solo'?null:{username:(inv||'').trim()||rv.u,exam:rv.ex,chapterId:(ch2||ch1).id,chapterTitle:(ch2||ch1).title,isBot:true,profile:rv},q1,q2,rem:false,live:false};
     const rms=load(RK,{});rms[code]=r;save(RK,rms);return r;
+  }
+  async function publishLiveRoom(r){
+    if(!window.Live||!S.liveUser||!r)return r;
+    const meta={mode:r.mode,ch1Id:r.host.chapterId,ch1Title:r.host.chapterTitle,ch2Id:r.guest?.chapterId||r.host.chapterId,ch2Title:r.guest?.chapterTitle||r.host.chapterTitle,qn:r.qn,flt:r.flt,top:r.top,sec:r.sec,q1Ids:r.q1.map(q=>q.id),q2Ids:(r.q2||r.q1).map(q=>q.id),hostName:S.user.username};
+    await window.Live.createBattle(r.code,meta.q1Ids,meta);
+    r.live=true;return r;
+  }
+  function watchLiveBattle(code){
+    clrBt();if(!window.Live||!S.liveUser)return;
+    btUnsub=window.Live.watchBattle(code,data=>{
+      if(!data)return;
+      const my=S.liveUser.uid,pls=Object.values(data.players||{}),opp=pls.find(p=>p.uid!==my)||null;
+      if(S.scr==='lobby'&&S.wr?.code===code){
+        if(opp&&S.jn!==opp.name){S.jn=opp.name;S.wr.live=true;render();}
+      } else if(S.scr==='battle'&&S.rm?.live&&S.rm?.code===code&&opp){
+        S.oppLive=opp;S.rm.guest={...S.rm.guest,username:opp.name,isBot:false};hud();
+      } else if(S.scr==='results'&&S.res?.rm?.live&&S.res?.rm?.code===code&&opp){
+        const prev=S.res.p2;
+        if(!prev||prev.score!==opp.score||prev.progress!==opp.progress||prev.done!==opp.done){
+          S.oppLive=opp;
+          S.res.p2={score:opp.score||0,progress:opp.progress||0,done:!!opp.done,total:(S.res.rm.q2||S.res.rm.q1).length,isLive:true};
+          S.res.wn=win(S.res.p1,S.res.p2);render();
+        }
+      }
+    });
+  }
+  async function enterLiveRoom(code){
+    if(!window.Live||!S.liveUser){S.au=true;S.err='Log in first to join a live battle.';return render();}
+    S.jErr='';
+    try{
+      const data=await window.Live.joinBattle(code),m=data.meta||{};
+      const hostQ=findQsByIds(m.q1Ids||data.questionIds),guestQ=findQsByIds(m.q2Ids||data.questionIds);
+      if(!hostQ.length)throw new Error('Could not load questions for this room.');
+      const myUid=S.liveUser.uid,opp=Object.values(data.players||{}).find(p=>p.uid!==myUid);
+      const isSame=(m.mode||'same')==='same';
+      const r={code:data.code,mode:m.mode||'same',qn:(isSame?hostQ:guestQ).length,flt:m.flt||'all',top:m.top||'all',sec:m.sec||hostQ.length*18,host:{username:S.user.username,exam:S.user.exam,chapterId:isSame?m.ch1Id:m.ch2Id,chapterTitle:isSame?m.ch1Title:m.ch2Title},guest:{username:opp?.name||m.hostName||'Opponent',exam:'',chapterId:m.ch1Id,chapterTitle:m.ch1Title,isBot:false},q1:isSame?hostQ:guestQ,q2:isSame?hostQ:hostQ,rem:true,live:true};
+      S.oppLive=opp||null;start(r);
+    }catch(err){
+      S.jErr=err?.message||'Room code not found.';
+      if(S.scr==='chat')alert(S.jErr);else render();
+    }
   }
   function mkVaultRoom(){
     const bmSet=new Set(S.bm),qs=CH.flatMap(c=>c.questions.map(q=>({...q,_ch:c}))).filter(q=>bmSet.has(q.id));
     if(!qs.length)return null;
     const picked=shuf(qs,Date.now()%99999).slice(0,25);
-    return {code:'VAULT',mode:'vault',qn:picked.length,flt:'all',top:'all',sec:picked.length*18,host:{username:S.user.username,exam:S.user.exam,chapterId:picked[0]._ch.id,chapterTitle:'Revision Vault'},guest:null,q1:picked,q2:picked,rem:false};
+    return {code:'VAULT',mode:'vault',qn:picked.length,flt:'all',top:'all',sec:picked.length*18,host:{username:S.user.username,exam:S.user.exam,chapterId:picked[0]._ch.id,chapterTitle:'Revision Vault'},guest:null,q1:picked,q2:picked,rem:false,live:false};
   }
   function botAns(q,p){
     const ok=Math.random()<((p?.acc||80)/100+(q.diff==='hard'?-.14:q.diff==='medium'?-.04:.05));
@@ -115,15 +226,17 @@
   }
   function start(r){
     if(!r||!r.q1?.length)return;
-    clr();S.rm=r;S.scr='battle';S.cd=3;S.left=r.sec||MSEC;S.qi=0;S.a1=[];S.a2=[];S.pk=null;S.ts=null;S.stk=0;S.bestStk=0;S.rf='all';
-    if(r.mode!=='solo'&&r.mode!=='vault'&&typeof BroadcastChannel!=='undefined'){ch=new BroadcastChannel('cc_'+r.code);ch.onmessage=e=>{if(e.data?.t==='P'&&S.rm?.rem){S.a2=e.data.a;hud();}};}
+    clrB();if(!r.live)clrBt();
+    S.rm=r;S.scr='battle';S.cd=3;S.left=r.sec||MSEC;S.qi=0;S.a1=[];S.a2=[];S.pk=null;S.ts=null;S.stk=0;S.bestStk=0;S.rf='all';
+    if(r.live)watchLiveBattle(r.code);
+    else if(r.mode!=='solo'&&r.mode!=='vault'&&typeof BroadcastChannel!=='undefined'){ch=new BroadcastChannel('cc_'+r.code);ch.onmessage=e=>{if(e.data?.t==='P'&&S.rm?.rem){S.a2=e.data.a;hud();}};}
     render();cdLoop();
   }
   function cdLoop(){
     if(S.cd<=0){
       S.qs=Date.now();render();
       tIv=setInterval(()=>{S.left--;if(S.left<=0){S.left=0;end();}else hud();},1000);
-      if(S.rm.mode!=='solo'&&S.rm.mode!=='vault'&&!S.rm.rem&&S.rm.guest?.isBot){bIv=setInterval(()=>{const o=S.rm.q2||S.rm.q1;if(S.a2.length<o.length){S.a2.push(botAns(o[S.a2.length],S.rm.guest.profile));hud();}},7000);}
+      if(S.rm.mode!=='solo'&&S.rm.mode!=='vault'&&!S.rm.live&&!S.rm.rem&&S.rm.guest?.isBot){bIv=setInterval(()=>{const o=S.rm.q2||S.rm.q1;if(S.a2.length<o.length){S.a2.push(botAns(o[S.a2.length],S.rm.guest.profile));hud();}},7000);}
       return;
     }
     cdT=setTimeout(()=>{S.cd--;render();cdLoop();},750);
@@ -132,14 +245,25 @@
     const tot=S.rm?.sec||MSEC,q2n=(S.rm?.q2||S.rm?.q1)?.length||1;
     if($('tp')){$('tp').textContent='⏱ '+fmt(S.left);$('tp').className='t-pill'+(S.left<=30?' urg':'');}
     if($('tb')){$('tb').style.width=((S.left/tot)*100)+'%';$('tb').className='bar-in'+(S.left<=30?' urg':'');}
-    if($('p2s'))$('p2s').textContent=S.a2.reduce((s,x)=>s+x.pts,0);
-    if($('p2b'))$('p2b').style.width=Math.round((S.a2.length/q2n)*100)+'%';
+    if(S.rm?.live&&S.oppLive){
+      if($('p2s'))$('p2s').textContent=S.oppLive.score||0;
+      if($('p2b'))$('p2b').style.width=Math.round(((S.oppLive.progress||0)/q2n)*100)+'%';
+    } else {
+      if($('p2s'))$('p2s').textContent=S.a2.reduce((s,x)=>s+x.pts,0);
+      if($('p2b'))$('p2b').style.width=Math.round((S.a2.length/q2n)*100)+'%';
+    }
   }
   function end(){
-    if(S.scr!=='battle')return;clr();
+    if(S.scr!=='battle')return;clrB();
     const r=S.rm,solo=r.mode==='solo'||r.mode==='vault',o=r.q2||r.q1;
-    if(!solo&&r.guest?.isBot&&S.a2.length<o.length)for(let i=S.a2.length;i<o.length;i++)S.a2.push(botAns(o[i],r.guest.profile));
-    const p1=sum(S.a1,r.q1.length),p2=solo?null:sum(S.a2,o.length),wn=solo?'p1':win(p1,p2),ok=wn==='p1',st=S.user.stats||{};
+    if(!solo&&!r.live&&r.guest?.isBot&&S.a2.length<o.length)for(let i=S.a2.length;i<o.length;i++)S.a2.push(botAns(o[i],r.guest.profile));
+    const p1=sum(S.a1,r.q1.length);
+    const p2=solo?null:r.live?{score:S.oppLive?.score||0,progress:S.oppLive?.progress||0,done:!!S.oppLive?.done,total:o.length,isLive:true}:sum(S.a2,o.length);
+    if(r.live&&window.Live&&S.liveUser){
+      window.Live.updateScore(r.code,p1.score,S.a1.length,true);
+      if(S.oppLive?.done)window.Live.finishBattle(r.code);
+    }
+    const wn=solo?'p1':win(p1,p2),ok=wn==='p1',st=S.user.stats||{};
     S.user.stats={matches:(st.matches||0)+1,wins:(st.wins||0)+(ok?1:0),xp:(st.xp||0)+Math.round(p1.score/10)+(ok?50:15),bestScore:Math.max(st.bestScore||0,p1.score)};
     save(SK,S.user);
     if(S.a1.length>0){
@@ -153,7 +277,9 @@
     }
     S.res={rm:r,qs:r.q1,a1:S.a1,a2:S.a2,p1,p2,wn,bestStk:S.bestStk};S.scr='results';render();
   }
+
   const logo=`<svg width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M32 4L56 14V30C56 44.5 45.8 56.2 32 60C18.2 56.2 8 44.5 8 30V14L32 4Z" fill="#0A0D10" stroke="#10B981" stroke-width="3"/><path d="M35 16L22 34H32L29 48L42 30H32L35 16Z" fill="#FBBF24"/></svg>`;
+  const navBar=(act,isGuest)=>`<div class="nav"><button class="${act==='home'?'on':''}" data-a="nav" data-v="home">⚔️<span>Arena</span></button><button class="${act==='chat'?'on':''}" data-a="nav" data-v="chat">💬<span>Chat</span></button><button class="${act==='profile'?'on':''}" data-a="nav" data-v="profile">🏆<span>Profile</span></button><button data-a="auOpen">👤<span>${isGuest?'Sign In':'Account'}</span></button></div>`;
   const chList=()=>CH.length?CH.map(c=>{const cs=chStats(c);return `<button class="ch-item ${S.c1===c.id?'on':''}" data-a="c1" data-v="${c.id}"><div class="row"><span class="badge b-purp">${c.subject}</span><span class="sub">${cs.total} Qs • ${cs.wt}</span></div><b style="display:block;margin-top:4px">${c.title}</b><span class="sub">🔥 ${cs.pyq} PYQs • 📘 ${cs.ex} Exemplar</span></button>`;}).join(''):`<p class="sub">No chapters loaded yet.</p>`;
 
   function chInsightsAndOpts(){
@@ -161,138 +287,4 @@
     const cs=chStats(c),avail=filterQ(c.questions,S.flt,S.top).length;
     const topChips=cs.topics.length?`<b class="sub" style="margin-top:4px">NCERT TOPIC FOCUS (${cs.topics.length} Topics)</b><div class="chips scroll"><button class="chip ${S.top==='all'?'on':''}" data-a="top" data-v="all">All Topics (${cs.total})</button>${cs.topics.map(t=>`<button class="chip ${S.top===t.topic?'on':''}" data-a="top" data-v="${esc(t.topic)}">${esc(t.topic)} (${t.pyq} PYQ)</button>`).join('')}</div>`:'';
     return `<div class="panel" style="border-color:rgba(16,185,129,.35)"><div class="row"><b class="sub" style="color:#34d399">📊 CHAPTER INSIGHTS</b><span class="badge b-blue">${cs.wt} in NEET</span></div>
-      <div class="stats3"><div><b>${cs.pyq}</b><span>PYQs</span></div><div><b>${cs.ex}</b><span>Exemplar</span></div><div><b>${cs.total}</b><span>Total Qs</span></div></div>${topChips}</div>
-      <div class="panel"><b class="sub">NO. OF QUESTIONS</b><div class="chips">${[10,15,20,'all'].map(n=>{const cnt=n==='all'?avail:Math.min(n,avail);return `<button class="chip ${S.qn===n?'on':''}" data-a="qn" data-v="${n}">${n==='all'?'All ('+avail+')':n+' MCQs'} • ${cnt*18}s</button>`;}).join('')}</div>
-      <b class="sub" style="margin-top:4px">QUESTION SOURCE</b><div class="chips">${[['all','All (Mixed)'],['pyq','🔥 PYQs Only'],['ex','📘 NCERT Exemplar']].map(([k,l])=>`<button class="chip ${S.flt===k?'on':''}" data-a="flt" data-v="${k}">${l}</button>`).join('')}</div></div>`;
-  }
-function render(){
-    const u=S.user,st=u.stats||{},wr=st.matches?Math.round((st.wins/st.matches)*100):0,tr=S.trk;
-    const tPct=Math.min(100,Math.round((tr.qToday/(tr.goal||30))*100)),tAcc=tr.qToday?Math.round((tr.okToday/tr.qToday)*100):0;
-    const dLeft=Math.max(0,Math.ceil((new Date(tr.exDate||'2027-05-02')-new Date())/864e5)),wk=weakTopic(),uAv=esc(u.av||u.username[0].toUpperCase());
-    let h='';
-    if(S.scr==='home'){
-      h=`<div class="scr"><div class="row"><div class="row-l">${logo}<div><div class="brand">CONCEPT CLASH</div><div class="sub">NEET &amp; JEE 1v1</div></div></div>
-      <button class="pill-prof" data-a="nav" data-v="profile"><div class="av">${uAv}</div><div class="sub"><b style="color:#fff">${esc(u.username)}</b><br>${esc(u.exam)}</div></button></div>
-      <div class="hero"><div class="row"><span class="badge b-purp">${rankOf(st.xp||0)}</span><span class="badge b-blue">⚡ ${st.xp||0} XP</span></div><h2>Challenge friends. Master NCERT.</h2><p class="sub">10 / 15 / 20 / All MCQs • Year-wise PYQs • NCERT Topic Weightage</p><div class="stats3"><div><b>${st.matches||0}</b><span>Matches</span></div><div><b>${wr}%</b><span>Win Rate</span></div><div><b>${st.bestScore||0}</b><span>Best</span></div></div></div>
-      <div class="trk"><div class="row"><b class="sub" style="color:#fbbf24">🎯 DAILY STUDY TRACKER</b><span class="badge b-purp">🔥 ${tr.dayStk}d Streak</span></div>
-      <div class="row"><span class="sub">⏳ <b style="color:#f8fafc">${dLeft}d</b> to ${esc(u.exam)}</span><span class="sub">Target: <b style="color:#34d399">${tr.tScore||680}/${u.exam==='JEE'?300:720}</b></span></div>
-      <div class="row"><b style="font-size:1.02rem">${tr.qToday} / ${tr.goal} <span class="sub">Qs today</span></b><span class="sub">${tr.qToday>=tr.goal?'🏆 Goal Hit!':tAcc+'% Today Acc'}</span></div>
-      <div class="bar-bg"><div class="bar-in" style="width:${tPct}%"></div></div>
-      ${weekDots(tr)}
-      <div class="row"><span class="sub">Daily Goal:</span><div class="chips">${[20,30,50,100].map(g=>`<button class="chip ${tr.goal===g?'on':''}" data-a="goal" data-v="${g}">${g}</button>`).join('')}</div></div></div>
-      ${wk?`<div class="panel" style="border-color:rgba(244,63,94,.4)"><div class="row"><b class="sub" style="color:#fda4af">⚠️ WEAK TOPIC RADAR</b><span class="badge" style="background:rgba(244,63,94,.16);color:#fda4af;border:1px solid rgba(244,63,94,.35)">${wk.acc}% Acc</span></div><div class="row"><div><b>${esc(wk.topic)}</b><div class="sub">${wk.t} Qs attempted</div></div><button class="chip on" data-a="fixTop" data-v="${esc(wk.topic)}" data-c="${esc(wk.chId)}">Fix 10 Qs →</button></div></div>`:''}
-      <button class="act act-main" data-a="lob" data-v="create"><div class="ibox">⚔️</div><div class="act-txt"><b>Create Battle</b><span>Same or Different chapter</span></div><span>›</span></button>
-      <button class="act act-sec" data-a="lob" data-v="join"><div class="ibox bl">🔑</div><div class="act-txt"><b>Join Battle</b><span>Enter room code</span></div><span>›</span></button>
-      <button class="act act-sec" data-a="lob" data-v="solo"><div class="ibox pr">📘</div><div class="act-txt"><b>Practice Solo</b><span>Choose 10 / 15 / 20 / All • Topic &amp; PYQ filter</span></div><span>›</span></button>
-      <button class="act act-sec" data-a="vault"><div class="ibox bl">🔖</div><div class="act-txt"><b>Revision Vault</b><span>${S.bm.length?S.bm.length+' saved PYQs &amp; NCERT mistakes':'Bookmark tricky Qs after a test to revise here'}</span></div><span>›</span></button>
-      <div class="demo-box"><b style="color:#fbbf24">⚡ Instant 1v1 Demo</b><p class="sub" style="color:#d1d5db">${esc(u.username)} vs Diya_Med • ${esc(getCh?.(S.c1)?.title||'Biology')}</p><button class="btn-blue" data-a="demo">Play Demo 1v1</button></div>
-      <div class="nav"><button class="on" data-a="nav" data-v="home">⚔️<span>Arena</span></button><button data-a="nav" data-v="profile">🏆<span>Profile</span></button><button data-a="auOpen">👤<span>${u.isGuest?'Sign In':'Account'}</span></button></div></div>`;
-    } else if(S.scr==='lobby'){
-      const curCh=getCh?.(S.c1),avail=curCh?filterQ(curCh.questions,S.flt,S.top).length:10,runN=S.qn==='all'?avail:Math.min(+S.qn||10,avail);
-      h=`<div class="scr"><div class="row"><button style="color:#34d399;font-weight:700" data-a="nav" data-v="home">← Home</button><h3>Battle Setup</h3><span class="badge b-blue">${esc(u.exam)}</span></div>
-      <div class="tabs">${[['create','Create'],['join','Join Code'],['solo','Solo']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-a="ltab" data-v="${k}">${l}</button>`).join('')}</div>`;
-      if(S.tab==='create'&&!S.wr){
-        h+=`<div class="panel"><b class="sub">1. MODE</b><div class="g2"><button class="mcard ${S.mode==='same'?'on':''}" data-a="md" data-v="same"><b>Same Chapter</b><span>Identical MCQs</span></button><button class="mcard ${S.mode==='different'?'on':''}" data-a="md" data-v="different"><b>Diff. Chapter</b><span>Balanced</span></button></div></div>
-        <div class="panel"><b class="sub">2. CHAPTER</b>${chList()}${S.mode==='different'&&CH.length?`<select id="c2s" class="inp">${CH.map(c=>`<option value="${c.id}" ${S.c2===c.id?'selected':''}>Opp: ${c.subject} — ${c.title}</option>`).join('')}</select>`:''}</div>
-        ${chInsightsAndOpts()}
-        <div class="panel"><b class="sub">4. INVITE FRIEND</b><input id="invi" class="inp" value="${esc(S.inv)}" placeholder="Username..." /><div class="chips">${RIV.map(r=>`<button class="chip ${S.inv===r.u?'on':''}" data-a="inv" data-v="${r.u}">@${r.u}</button>`).join('')}</div></div>
-        <button class="btn-full" data-a="gen">Generate Room Code (${runN} MCQs)</button>`;
-      } else if(S.tab==='create'&&S.wr){
-        const w=S.wr;
-        h+=`<div class="panel" style="text-align:center"><div class="code-box"><span class="sub">ROOM CODE</span><div class="code-big">${w.code}</div><button class="chip" data-a="cp">Copy Code</button></div><div class="row" style="justify-content:space-around"><div><b>${esc(u.username)}</b><div class="sub">${esc(w.host.chapterTitle)}</div></div><b style="color:#fbbf24">VS</b><div><b>${esc(S.jn||w.guest.username)}</b><div class="sub">${esc(w.guest.chapterTitle)}</div></div></div><div class="sub">${w.qn} MCQs • ${w.sec}s</div><button class="btn-full" data-a="go">Start 1v1 Battle</button><button class="btn-ghost" data-a="rst">Change</button></div>`;
-      } else if(S.tab==='join'){
-        h+=`<form id="jf" class="panel"><h3>Room Code</h3><input id="ji" class="inp inp-code" value="${esc(S.jc)}" placeholder="CC-4829" required /><button type="submit" class="btn-full">Enter Battle</button></form>`;
-      } else {
-        h+=`<div class="panel"><b class="sub">CHAPTER</b>${chList()}</div>${chInsightsAndOpts()}<button class="btn-full" data-a="solo">Start ${runN} MCQs (${runN*18}s Solo)</button>`;
-      }
-      h+=`</div>`;
-    } else if(S.scr==='battle'){
-      const r=S.rm,solo=r.mode==='solo'||r.mode==='vault',tot=r.sec||MSEC,q2n=(r.q2||r.q1).length;
-      if(S.cd>0){
-        h=`<div class="cd-wrap"><span class="badge b-purp">${r.mode==='vault'?'REVISION VAULT':solo?'SOLO':'1V1'} • ${r.q1.length} MCQs</span><div class="cd-num">${S.cd}</div><h2>Get Ready, ${esc(u.username)}!</h2><p class="sub">${solo?esc(r.host.chapterTitle):esc(u.username)+' vs '+esc(r.guest.username)}</p></div>`;
-      } else {
-        const q=r.q1[S.qi],chObj=q._ch||getCh?.(r.host.chapterId),mi=metaInfo(q,chObj),s1=S.a1.reduce((s,x)=>s+x.pts,0),s2=S.a2.reduce((s,x)=>s+x.pts,0);
-        h=`<div class="scr arena"><div class="panel"><div class="row"><button class="chip" data-a="quit">Quit</button><div id="tp" class="t-pill ${S.left<=30?'urg':''}">⏱ ${fmt(S.left)}</div><b>Q${S.qi+1}/${r.q1.length}</b></div><div class="bar-bg"><div id="tb" class="bar-in ${S.left<=30?'urg':''}" style="width:${(S.left/tot)*100}%"></div></div><div class="row"><div style="flex:1"><div class="row sub"><b>${esc(u.username)} ${S.stk>=2?`<span style="color:#fbbf24">🔥${S.stk}</span>`:''}</b><b style="color:#34d399">${s1}</b></div><div class="bar-bg"><div class="bar-in bl" style="width:${Math.round((S.a1.length/r.q1.length)*100)}%"></div></div></div>${!solo?`<div style="flex:1"><div class="row sub"><b id="p2s" style="color:#fbbf24">${s2}</b><b>${esc(r.guest.username)}</b></div><div class="bar-bg"><div id="p2b" class="bar-in pr" style="width:${Math.round((S.a2.length/q2n)*100)}%"></div></div></div>`:''}</div></div>
-        <div class="panel"><div class="row" style="flex-wrap:wrap;gap:6px"><div class="row-l" style="flex-wrap:wrap;gap:6px"><span class="badge b-purp">${esc((q.diff||'medium').toUpperCase())}</span>${mi.tags}</div><span class="sub">${esc(q._ch?.title||r.host.chapterTitle)}</span></div>
-        ${mi.topic?`<div style="background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.28);border-radius:10px;padding:7px 10px;font-size:.75rem;line-height:1.35"><b style="color:#34d399">📌 NCERT Topic: ${esc(mi.topic)}</b>${mi.yieldTxt?`<div class="sub" style="margin-top:2px">📊 ${esc(mi.yieldTxt)}</div>`:''}</div>`:''}
-        <b>${esc(q.q)}</b>
-        ${q.opts.map((o,i)=>`<button class="opt ${S.pk!==null?(i===q.ans?'ok':i===S.pk?'no':''):''}" ${S.pk!==null?'disabled':''} data-a="opt" data-v="${i}"><span class="opt-l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}
-        ${S.ts!==null?`<div class="toast ${S.ts>0?'ok':'no'}">${S.ts>0?'Correct! +'+S.ts+' pts (+4 NEET)':'Incorrect — 0 pts (-1 NEET)'}</div>`:''}</div></div>`;
-      }
-    } else if(S.scr==='results'&&S.res){
-      const rs=S.res,solo=rs.rm.mode==='solo'||rs.rm.mode==='vault',b=solo||rs.wn==='p1'?'win':rs.wn==='p2'?'loss':'draw';
-      const wrongList=rs.qs.filter((q,i)=>!rs.a1[i]?.ok),shown=S.rf==='wrong'?rs.qs.map((q,i)=>({q,i})).filter(x=>!rs.a1[x.i]?.ok):rs.qs.map((q,i)=>({q,i})),bmSet=new Set(S.bm);
-      h=`<div class="scr"><div class="banner ${b}"><h2>🏆 ${rs.rm.mode==='vault'?'VAULT DRILL DONE':solo?'SOLO COMPLETE':rs.wn==='p1'?'VICTORY!':rs.wn==='p2'?'DEFEAT':'DRAW!'}</h2><p class="sub" style="color:#e5e7eb">${rs.p1.correct}/${rs.qs.length} Correct • NEET Score: <b>${rs.p1.neet}/${rs.p1.maxNeet}</b>${rs.bestStk>=2?' • Best Streak 🔥'+rs.bestStk:''}</p></div>
-      <div class="${solo?'':'g2'}"><div class="panel"><span class="sub">${esc(u.username)}</span><b style="font-size:1.3rem;color:#34d399">${rs.p1.score} pts</b><span class="sub">NEET: ${rs.p1.neet}/${rs.p1.maxNeet} • Acc: ${rs.p1.acc}% • ${rs.p1.avgSec}s</span></div>${rs.p2?`<div class="panel"><span class="sub">${esc(rs.rm.guest.username)}</span><b style="font-size:1.3rem;color:#fbbf24">${rs.p2.score} pts</b><span class="sub">NEET: ${rs.p2.neet}/${rs.p2.maxNeet} • Acc: ${rs.p2.acc}% • ${rs.p2.avgSec}s</span></div>`:''}</div>
-      <div class="g2"><button class="btn-full" data-a="rem">⚔️ Rematch</button><button class="btn-ghost" data-a="nav" data-v="home">Home</button></div>
-      <div class="row"><h3>Explanations</h3>${wrongList.length?`<button class="chip" data-a="bmWrong">🔖 Save ${wrongList.length} Wrong</button>`:''}</div>
-      <div class="chips"><button class="chip ${S.rf==='all'?'on':''}" data-a="rf" data-v="all">All (${rs.qs.length})</button><button class="chip ${S.rf==='wrong'?'on':''}" data-a="rf" data-v="wrong">Wrong Only (${wrongList.length})</button></div>
-      ${shown.length?shown.map(({q,i})=>{const a=rs.a1[i],chObj=q._ch||getCh?.(rs.rm.host.chapterId),mi=metaInfo(q,chObj),saved=bmSet.has(q.id);return `<div class="panel"><div class="row"><span class="sub">Q${i+1}</span><div class="row-l" style="flex-wrap:wrap;gap:4px">${mi.tags}<button class="chip ${saved?'on':''}" data-a="bm" data-v="${esc(q.id)}">${saved?'🔖 Saved':'🔖 Save'}</button><b style="color:${a?.ok?'#34d399':'#fb7185'}">${a?.ok?'+'+a.pts:'0'} pts</b></div></div>${mi.topic?`<div class="sub" style="color:#34d399">📌 ${esc(mi.topic)}${mi.yieldTxt?' • '+esc(mi.yieldTxt):''}</div>`:''}<b>${esc(q.q)}</b><div class="sub">Yours: ${a?esc(q.opts[a.picked]):'Unattempted'}${!a?.ok?' | Ans: '+esc(q.opts[q.ans]):''}</div><p class="exp">${esc(mi.cleanExp)}</p></div>`;}).join(''):`<div class="panel"><p class="sub">Zero mistakes! Clean sweep! 🔥</p></div>`}</div>`;
-    } else if(S.scr==='profile'){
-      const tEntries=Object.entries(S.tp||{}).sort((a,b)=>b[1].t-a[1].t).slice(0,6),tOpts=u.exam==='JEE'?[180,220,250,280]:[600,650,680,700];
-      h=`<div class="scr"><div class="row"><button style="color:#34d399;font-weight:700" data-a="nav" data-v="home">← Back</button><h3>Profile</h3><button style="color:#fbbf24;font-weight:700" data-a="auOpen">${u.isGuest?'Sign In':'Account'}</button></div>
-      <div class="panel" style="text-align:center"><div class="av av-lg">${uAv}</div><h3>${esc(u.username)}</h3><div class="chips" style="justify-content:center"><span class="badge b-blue">${esc(u.exam)}</span><span class="badge b-purp">${rankOf(st.xp||0)}</span></div>
-      <div class="chips" style="justify-content:center;margin-top:4px">${AVS.map(ic=>`<button class="chip ${(u.av||'🩺')===ic?'on':''}" data-a="av" data-v="${ic}">${ic}</button>`).join('')}</div></div>
-      <div class="g2"><div class="panel"><b>${st.matches||0}</b><span class="sub">Battles</span></div><div class="panel"><b>${st.wins||0}</b><span class="sub">Wins</span></div><div class="panel"><b>${st.xp||0}</b><span class="sub">XP</span></div><div class="panel"><b>${st.bestScore||0}</b><span class="sub">Best</span></div></div>
-      <div class="panel"><b class="sub" style="color:#fbbf24">TODAY'S PROGRESS &amp; TARGET</b><div class="row"><b>${tr.qToday} / ${tr.goal} Qs</b><span class="badge b-purp">🔥 ${tr.dayStk} Day Streak</span></div><div class="bar-bg"><div class="bar-in" style="width:${tPct}%"></div></div>${weekDots(tr)}
-      <div class="row"><span class="sub">Exam Date:</span><input id="exD" type="date" class="inp" style="width:auto;padding:6px 9px;font-size:.8rem" value="${esc(tr.exDate||'2027-05-02')}" /></div>
-      <div class="row"><span class="sub">Target Score:</span><div class="chips">${tOpts.map(sc=>`<button class="chip ${(tr.tScore||680)===sc?'on':''}" data-a="tsc" data-v="${sc}">${sc}</button>`).join('')}</div></div></div>
-      ${tEntries.length?`<div class="panel"><b class="sub" style="color:#34d399">TOPIC MASTERY</b>${tEntries.map(([tp,v])=>{const pc=Math.round((v.ok/v.t)*100);return `<div class="row"><span class="sub" style="color:#f8fafc">${esc(tp)}</span><span class="badge ${pc>=75?'b-purp':'b-blue'}">${pc}% (${v.ok}/${v.t})</span></div>`;}).join('')}</div>`:''}</div>`;
-    }
-    if(S.au){
-      h+=`<div class="modal-bg" data-a="auX"><div class="modal" onclick="event.stopPropagation()"><div class="row"><h3>${u.isGuest?'Account':esc(u.username)}</h3><button data-a="auX">✕</button></div>
-      ${!u.isGuest?`<button class="btn-ghost" data-a="out">Log Out</button>`:`<div class="tabs"><button class="${S.at==='reg'?'on':''}" data-a="at" data-v="reg">Register</button><button class="${S.at==='log'?'on':''}" data-a="at" data-v="log">Log In</button></div>
-      <form id="af" style="display:flex;flex-direction:column;gap:9px"><input id="auU" class="inp" placeholder="Username" required /><input id="auP" type="password" class="inp" placeholder="Password (4+)" minlength="4" required />${S.at==='reg'?`<div class="g2">${['NEET','JEE'].map(e=>`<button type="button" class="mcard ${S.ae===e?'on':''}" data-a="ae" data-v="${e}"><b>${e}</b></button>`).join('')}</div>`:''}${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button type="submit" class="btn-full">${S.at==='reg'?'Create':'Log In'}</button></form><button class="btn-ghost" data-a="gst">Demo Mode</button>`}</div></div>`;
-    }
-    $('root').innerHTML=h;
-    if($('invi'))$('invi').oninput=e=>{S.inv=e.target.value;};
-    if($('c2s'))$('c2s').onchange=e=>{S.c2=e.target.value;};
-    if($('ji'))$('ji').oninput=e=>{S.jc=e.target.value.toUpperCase();};
-    if($('exD'))$('exD').onchange=e=>{S.trk.exDate=e.target.value;save(TK,S.trk);render();};
-    if($('jf'))$('jf').onsubmit=e=>{e.preventDefault();const c=S.jc.trim().toUpperCase(),ex=load(RK,{})[c];if(ex){if(typeof BroadcastChannel!=='undefined'){const b=new BroadcastChannel('cc_'+c);b.postMessage({t:'J',u:u.username});b.close();}start({...ex,rem:true,q1:ex.q2,q2:ex.q1,host:{...ex.guest,username:u.username},guest:{...ex.host,isBot:false}});}else{const r=mkRoom('same',S.c1,S.c1,'Rohan_JEE',S.qn,S.flt,S.top);if(r){r.code=c||'CC-LIVE';start(r);}}};
-    if($('af'))$('af').onsubmit=e=>{e.preventDefault();const un=$('auU').value.trim(),pw=$('auP').value,us=load(UK,{}),k=un.toLowerCase();if(S.at==='reg'){if(un.length<3){S.err='Min 3 chars.';return render();}if(us[k]){S.err='Taken!';return render();}const nu={username:un,password:pw,exam:S.ae,av:'🩺',isGuest:false,stats:{matches:0,wins:0,xp:100,bestScore:0}};us[k]=nu;save(UK,us);const{password,...cl}=nu;S.user=cl;save(SK,cl);S.au=false;render();}else{const f=us[k];if(!f||f.password!==pw){S.err='Wrong details.';return render();}const{password,...cl}=f;S.user=cl;save(SK,cl);S.au=false;render();}};
-  }
-
-  $('root').addEventListener('click',e=>{
-    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-    if(a==='nav'){clr();S.scr=v;render();}
-    else if(a==='lob'){S.tab=v;S.wr=null;S.scr='lobby';render();}
-    else if(a==='ltab'){S.tab=v;S.wr=null;render();}
-    else if(a==='md'){S.mode=v;render();}
-    else if(a==='c1'){S.c1=v;S.top='all';render();}
-    else if(a==='qn'){S.qn=v==='all'?'all':+v;render();}
-    else if(a==='flt'){S.flt=v;render();}
-    else if(a==='top'){S.top=v;render();}
-    else if(a==='rf'){S.rf=v;render();}
-    else if(a==='goal'){S.trk.goal=+v;save(TK,S.trk);render();}
-    else if(a==='tsc'){S.trk.tScore=+v;save(TK,S.trk);render();}
-    else if(a==='av'){S.user.av=v;save(SK,S.user);render();}
-    else if(a==='fixTop'){const cid=b.dataset.c||S.c1;start(mkRoom('solo',cid,cid,'',10,'all',v));}
-    else if(a==='inv'){S.inv=v;render();}
-    else if(a==='rst'){S.wr=null;render();}
-    else if(a==='demo')start(mkRoom('demo',S.c1,S.c1,'Diya_Med',S.qn,S.flt,S.top));
-    else if(a==='vault'){const r=mkVaultRoom();if(r)start(r);else alert('Save tricky or wrong questions after any quiz to unlock your Revision Vault!');}
-    else if(a==='gen'){S.jn=null;S.wr=mkRoom(S.mode,S.c1,S.c2,S.inv,S.qn,S.flt,S.top);if(S.wr&&typeof BroadcastChannel!=='undefined'){const w=new BroadcastChannel('cc_'+S.wr.code);w.onmessage=ev=>{if(ev.data?.t==='J'){S.jn=ev.data.u;render();}};}render();}
-    else if(a==='cp'){navigator.clipboard?.writeText(S.wr.code);b.textContent='Copied!';}
-    else if(a==='go')start(S.jn?{...S.wr,rem:true,guest:{...S.wr.guest,username:S.jn,isBot:false}}:S.wr);
-    else if(a==='solo')start(mkRoom('solo',S.c1,S.c1,'',S.qn,S.flt,S.top));
-    else if(a==='quit'){clr();S.scr='home';render();}
-    else if(a==='bm'){const s=new Set(S.bm);if(s.has(v))s.delete(v);else s.add(v);S.bm=[...s];save(BK,S.bm);render();}
-    else if(a==='bmWrong'&&S.res){const s=new Set(S.bm);S.res.qs.forEach((q,i)=>{if(!S.res.a1[i]?.ok)s.add(q.id);});S.bm=[...s];save(BK,S.bm);render();}
-    else if(a==='opt'&&S.pk===null){
-      const i=+v,q=S.rm.q1[S.qi],sec=+((Date.now()-S.qs)/1000).toFixed(1),ok=i===q.ans,pts=cPts(ok,sec);
-      S.pk=i;S.ts=pts;S.stk=ok?S.stk+1:0;S.bestStk=Math.max(S.bestStk,S.stk);
-      S.a1.push({id:q.id,picked:i,ok,sec,pts});if(ch&&S.rm.rem)ch.postMessage({t:'P',a:S.a1});render();
-      setTimeout(()=>{S.pk=null;S.ts=null;if(S.qi+1<S.rm.q1.length){S.qi++;S.qs=Date.now();render();}else end();},650);
-    }
-    else if(a==='rem'){const r=S.res.rm;start(r.mode==='vault'?mkVaultRoom():mkRoom(r.mode,r.host.chapterId,r.guest?.chapterId||r.host.chapterId,r.guest?.username||'',r.qn||S.qn,r.flt||S.flt,r.top||S.top));}
-    else if(a==='auOpen'){S.au=true;S.err='';render();}
-    else if(a==='auX'){S.au=false;render();}
-    else if(a==='at'){S.at=v;S.err='';render();}
-    else if(a==='ae'){S.ae=v;render();}
-    else if(a==='gst'){S.user={...GUEST};save(SK,S.user);S.au=false;render();}
-    else if(a==='out'){localStorage.removeItem(SK);S.user={...GUEST};S.au=false;render();}
-  });
-  render();
-})();
-// END OF APP
+      <div class="stats3"><div><b>${cs.pyq}</b><span>PYQs</span></div><div><b>${cs.ex}</b><span>
