@@ -70,6 +70,10 @@ window.Live = {
     return cred.user;
   },
 
+  resetPassword(email) {
+    return sendPasswordResetEmail(auth, email);
+  },
+
   async logout() {
     if (auth.currentUser) {
       await update(ref(db, `presence/${auth.currentUser.uid}`), {
