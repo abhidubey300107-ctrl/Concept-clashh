@@ -502,14 +502,29 @@
     else if(a==='quit'){clr();S.scr='home';render();}
     else if(a==='bm'){const s=new Set(S.bm);if(s.has(v))s.delete(v);else s.add(v);S.bm=[...s];save(BK,S.bm);render();}
     else if(a==='bmWrong'&&S.res){const s=new Set(S.bm);S.res.qs.forEach((q,i)=>{if(!S.res.a1[i]?.ok)s.add(q.id);});S.bm=[...s];save(BK,S.bm);render();}
-    else if(a==='opt'&&S.pk===null){
+    else if(a==='prevQ'&&S.qi>0){
+      clearTimeout(nT);S.pk=null;S.ts=null;S.qi--;S.qs=Date.now();render();
+    }
+    else if(a==='jumpQ'){
+      clearTimeout(nT);S.pk=null;S.ts=null;S.qi=+v;S.qs=Date.now();render();
+    }
+    else if(a==='skipQ'){
+      clearTimeout(nT);
+      if(!S.a1[S.qi])S.skip[S.qi]=true;
+      S.pk=null;S.ts=null;
+      const nx=S.qi+1<S.rm.q1.length?S.qi+1:nextUnans(S.qi);
+      if(nx!==-1){S.qi=nx;S.qs=Date.now();render();}else end();
+    }
+    else if(a==='finishQ'){clearTimeout(nT);end();}
+    else if(a==='opt'&&S.pk===null&&!S.a1[S.qi]){
       const i=+v,q=S.rm.q1[S.qi],sec=+((Date.now()-S.qs)/1000).toFixed(1),ok=i===q.ans,pts=cPts(ok,sec);
       S.pk=i;S.ts=pts;S.stk=ok?S.stk+1:0;S.bestStk=Math.max(S.bestStk,S.stk);
-      S.a1.push({id:q.id,picked:i,ok,sec,pts});
-      if(S.rm.live&&window.Live&&S.liveUser){window.Live.updateScore(S.rm.code,S.a1.reduce((s,x)=>s+x.pts,0),S.a1.length,false);}
+      S.a1[S.qi]={id:q.id,picked:i,ok,sec,pts};delete S.skip[S.qi];
+      const a1d=S.a1.filter(Boolean);
+      if(S.rm.live&&window.Live&&S.liveUser){window.Live.updateScore(S.rm.code,a1d.reduce((s,x)=>s+x.pts,0),a1d.length,false);}
       else if(ch&&S.rm.rem)ch.postMessage({t:'P',a:S.a1});
       render();
-      setTimeout(()=>{S.pk=null;S.ts=null;if(S.qi+1<S.rm.q1.length){S.qi++;S.qs=Date.now();render();}else end();},650);
+      nT=setTimeout(()=>{S.pk=null;S.ts=null;const nx=nextUnans(S.qi);if(nx!==-1){S.qi=nx;S.qs=Date.now();render();}else end();},650);
     }
     else if(a==='rem'){const r=S.res.rm;clrBt();start(r.mode==='vault'?mkVaultRoom():mkRoom(r.mode,r.host.chapterId,r.guest?.chapterId||r.host.chapterId,r.guest?.username||'',r.qn||S.qn,r.flt||S.flt,r.top||S.top));}
     else if(a==='auOpen'){S.au=true;S.err='';render();}
