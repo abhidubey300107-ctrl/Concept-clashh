@@ -91,7 +91,7 @@
   }
 
   const RIV=[{u:'Diya_Med',ex:'NEET',acc:82,spd:8.4},{u:'Rohan_JEE',ex:'JEE',acc:85,spd:7.9},{u:'Ananya_AIIMS',ex:'NEET',acc:76,spd:9.5},{u:'Kabir_IIT',ex:'JEE',acc:88,spd:7.2}];
-  const const GUEST={username:'Hello Aspirant',exam:'NEET',av:'🩺',isGuest:true,stats:{matches:12,wins:8,xp:1840,bestScore:1380}};
+  const GUEST={username:'Hello Aspirant',exam:'NEET',av:'🩺',isGuest:true,stats:{matches:12,wins:8,xp:1840,bestScore:1380}};
   const defC1=CH[0]?.id||'bio-living-world',defC2=CH[1]?.id||defC1;
   const S={
     user:load(SK,{...GUEST}),bm:load(BK,[]),trk:loadTrk(),tp:load(TPK,{}),
