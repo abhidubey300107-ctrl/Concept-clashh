@@ -272,9 +272,13 @@
       window.Live.updateScore(r.code,p1.score,S.a1.length,true);
       if(S.oppLive?.done)window.Live.finishBattle(r.code);
     }
-    const wn=solo?'p1':win(p1,p2),ok=wn==='p1',st=S.user.stats||{};
-    S.user.stats={matches:(st.matches||0)+1,wins:(st.wins||0)+(ok?1:0),xp:(st.xp||0)+Math.round(p1.score/10)+(ok?50:15),bestScore:Math.max(st.bestScore||0,p1.score)};
-    save(SK,S.user);
+    const waiting=!solo&&r.live&&!p2.done;
+    const wn=solo?'p1':waiting?'wait':win(p1,p2);
+    if(!waiting){
+      const ok=wn==='p1',st=S.user.stats||{};
+      S.user.stats={matches:(st.matches||0)+1,wins:(st.wins||0)+(ok?1:0),xp:(st.xp||0)+Math.round(p1.score/10)+(ok?50:15),bestScore:Math.max(st.bestScore||0,p1.score)};
+      save(SK,S.user);
+    }
     if(S.a1.length>0){
       const tr=loadTrk(),td=dStr(new Date()),yest=dStr(new Date(Date.now()-864e5)),firstToday=tr.qToday===0;
       tr.qToday+=S.a1.length;tr.okToday+=p1.correct;tr.hist[td]={q:tr.qToday,goal:tr.goal||30};
