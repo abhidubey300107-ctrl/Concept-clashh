@@ -275,6 +275,7 @@
     if(!solo&&!r.live&&r.guest?.isBot&&S.a2.length<o.length)for(let i=S.a2.length;i<o.length;i++)S.a2.push(botAns(o[i],r.guest.profile));
     const p1=sum(S.a1,r.q1.length);
     const p2=solo?null:r.live?{score:S.oppLive?.score||0,progress:S.oppLive?.progress||0,done:!!S.oppLive?.done,total:o.length,isLive:true}:sum(S.a2,o.length);
+const a1Done=S.a1.filter(Boolean);
     if(r.live&&window.Live&&S.liveUser){
       window.Live.updateScore(r.code,p1.score,S.a1.length,true);
       if(S.oppLive?.done)window.Live.finishBattle(r.code);
