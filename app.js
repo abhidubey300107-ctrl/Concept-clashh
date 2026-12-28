@@ -291,4 +291,8 @@ function render(){
     else if(a==='at'){S.at=v;S.err='';render();}
     else if(a==='ae'){S.ae=v;render();}
     else if(a==='gst'){S.user={...GUEST};save(SK,S.user);S.au=false;render();}
-    else if(
+    else if(a==='out'){localStorage.removeItem(SK);S.user={...GUEST};S.au=false;render();}
+  });
+  render();
+})();
+// END OF APP
