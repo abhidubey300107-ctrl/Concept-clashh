@@ -503,6 +503,13 @@
     else if(a==='at'){S.at=v;S.err='';render();}
     else if(a==='ae'){S.ae=v;render();}
     else if(a==='gst'){S.au=false;render();}
+else if(a==='forgot'){
+      const em=$('auE')?.value.trim()||'';
+      if(!em){S.err='Enter your email first, then tap Forgot Password.';return render();}
+      if(!window.Live?.resetPassword){S.err='Reset not connected yet. Update live.js.';return render();}
+      try{await window.Live.resetPassword(em);S.err='';alert('Password reset link sent to '+em+'. Check your inbox and Spam folder!');render();}
+      catch(err){S.err=authErr(err);render();}
+    }
     else if(a==='out'){try{if(window.Live)await window.Live.logout();}catch{}localStorage.removeItem(SK);S.user={...GUEST};S.au=false;S.scr='home';render();}
   });
   render();
