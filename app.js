@@ -326,7 +326,7 @@
       <button class="act act-sec" data-a="lob" data-v="join"><div class="ibox bl">🔑</div><div class="act-txt"><b>Join Battle</b><span>Enter room code</span></div><span>›</span></button>
       <button class="act act-sec" data-a="lob" data-v="solo"><div class="ibox pr">📘</div><div class="act-txt"><b>Practice Solo</b><span>Choose 10 / 15 / 20 / All • Topic &amp; PYQ filter</span></div><span>›</span></button>
       <button class="act act-sec" data-a="vault"><div class="ibox bl">🔖</div><div class="act-txt"><b>Revision Vault</b><span>${S.bm.length?S.bm.length+' saved PYQs &amp; NCERT mistakes':'Bookmark tricky Qs after a test to revise here'}</span></div><span>›</span></button>
-      <div class="demo-box"><b style="color:#fbbf24">⚡ Instant 1v1 Demo</b><p class="sub" style="color:#d1d5db">${esc(u.username)} vs Diya_Med • ${esc(getCh?.(S.c1)?.title||'Biology')}</p><button class="btn-blue" data-a="demo">Play Demo 1v1</button></div>
+     
       ${navBar('home',u.isGuest)}</div>`;
     } else if(S.scr==='chat'){
       if(!S.liveUser){
