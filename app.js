@@ -63,8 +63,8 @@
   }
   const cPts=(ok,t)=>!ok?0:100+Math.round(50*((18-Math.max(.3,Math.min(t,18)))/18));
   function sum(a,tot){
-    const sc=a.reduce((s,x)=>s+x.pts,0),ok=a.filter(x=>x.ok).length,tt=a.reduce((s,x)=>s+x.sec,0),dv=tot||a.length||1;
-    return {score:sc,neet:a.reduce((s,x)=>s+(x.ok?4:-1),0),maxNeet:dv*4,correct:ok,acc:Math.round((ok/dv)*100),avgSec:a.length?+(tt/a.length).toFixed(1):0,totalSec:+tt.toFixed(1)};
+    const d=(a||[]).filter(Boolean),sc=d.reduce((s,x)=>s+x.pts,0),ok=d.filter(x=>x.ok).length,tt=d.reduce((s,x)=>s+x.sec,0),dv=tot||d.length||1;
+    return {score:sc,neet:d.reduce((s,x)=>s+(x.ok?4:-1),0),maxNeet:dv*4,correct:ok,acc:Math.round((ok/dv)*100),avgSec:d.length?+(tt/d.length).toFixed(1):0,totalSec:+tt.toFixed(1)};
   }
   const win=(a,b)=>a.score!==b.score?(a.score>b.score?'p1':'p2'):a.isLive||b.isLive?'draw':a.acc!==b.acc?(a.acc>b.acc?'p1':'p2'):a.totalSec!==b.totalSec?(a.totalSec<b.totalSec?'p1':'p2'):'draw';
   const fmt=s=>`${String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
