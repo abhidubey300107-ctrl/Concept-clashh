@@ -275,9 +275,9 @@
     if(!solo&&!r.live&&r.guest?.isBot&&S.a2.length<o.length)for(let i=S.a2.length;i<o.length;i++)S.a2.push(botAns(o[i],r.guest.profile));
     const p1=sum(S.a1,r.q1.length);
     const p2=solo?null:r.live?{score:S.oppLive?.score||0,progress:S.oppLive?.progress||0,done:!!S.oppLive?.done,total:o.length,isLive:true}:sum(S.a2,o.length);
-const a1Done=S.a1.filter(Boolean);
+    const a1Done=S.a1.filter(Boolean);
     if(r.live&&window.Live&&S.liveUser){
-      window.Live.updateScore(r.code,p1.score,S.a1.length,true);
+      window.Live.updateScore(r.code,p1.score,a1Done.length,true);
       if(S.oppLive?.done)window.Live.finishBattle(r.code);
     }
     const waiting=!solo&&r.live&&!p2.done;
@@ -287,9 +287,9 @@ const a1Done=S.a1.filter(Boolean);
       S.user.stats={matches:(st.matches||0)+1,wins:(st.wins||0)+(ok?1:0),xp:(st.xp||0)+Math.round(p1.score/10)+(ok?50:15),bestScore:Math.max(st.bestScore||0,p1.score)};
       save(SK,S.user);
     }
-    if(S.a1.length>0){
+    if(a1Done.length>0){
       const tr=loadTrk(),td=dStr(new Date()),yest=dStr(new Date(Date.now()-864e5)),firstToday=tr.qToday===0;
-      tr.qToday+=S.a1.length;tr.okToday+=p1.correct;tr.hist[td]={q:tr.qToday,goal:tr.goal||30};
+      tr.qToday+=a1Done.length;tr.okToday+=p1.correct;tr.hist[td]={q:tr.qToday,goal:tr.goal||30};
       if(firstToday&&tr.lastActive!==td){tr.dayStk=(tr.lastActive===yest)?(tr.dayStk||0)+1:1;tr.lastActive=td;}
       save(TK,tr);S.trk=tr;
       const tp=load(TPK,{});
