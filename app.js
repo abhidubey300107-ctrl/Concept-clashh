@@ -287,4 +287,211 @@
     const cs=chStats(c),avail=filterQ(c.questions,S.flt,S.top).length;
     const topChips=cs.topics.length?`<b class="sub" style="margin-top:4px">NCERT TOPIC FOCUS (${cs.topics.length} Topics)</b><div class="chips scroll"><button class="chip ${S.top==='all'?'on':''}" data-a="top" data-v="all">All Topics (${cs.total})</button>${cs.topics.map(t=>`<button class="chip ${S.top===t.topic?'on':''}" data-a="top" data-v="${esc(t.topic)}">${esc(t.topic)} (${t.pyq} PYQ)</button>`).join('')}</div>`:'';
     return `<div class="panel" style="border-color:rgba(16,185,129,.35)"><div class="row"><b class="sub" style="color:#34d399">📊 CHAPTER INSIGHTS</b><span class="badge b-blue">${cs.wt} in NEET</span></div>
-      <div class="stats3"><div><b>${cs.pyq}</b><span>PYQs</span></div><div><b>${cs.ex}</b><span>
+      <div class="stats3"><div><b>${cs.pyq}</b><span>PYQs</span></div><div><b>${cs.ex}</b><span>Exemplar</span></div><div><b>${cs.total}</b><span>Total Qs</span></div></div>${topChips}</div>
+      <div class="panel"><b class="sub">NO. OF QUESTIONS</b><div class="chips">${[10,15,20,'all'].map(n=>{const cnt=n==='all'?avail:Math.min(n,avail);return `<button class="chip ${S.qn===n?'on':''}" data-a="qn" data-v="${n}">${n==='all'?'All ('+avail+')':n+' MCQs'} • ${cnt*18}s</button>`;}).join('')}</div>
+      <b class="sub" style="margin-top:4px">QUESTION SOURCE</b><div class="chips">${[['all','All (Mixed)'],['pyq','🔥 PYQs Only'],['ex','📘 NCERT Exemplar']].map(([k,l])=>`<button class="chip ${S.flt===k?'on':''}" data-a="flt" data-v="${k}">${l}</button>`).join('')}</div></div>`;
+  }
+
+  function render(){
+    const u=S.user,st=u.stats||{},wr=st.matches?Math.round((st.wins/st.matches)*100):0,tr=S.trk;
+    const tPct=Math.min(100,Math.round((tr.qToday/(tr.goal||30))*100)),tAcc=tr.qToday?Math.round((tr.okToday/tr.qToday)*100):0;
+    const dLeft=Math.max(0,Math.ceil((new Date(tr.exDate||'2027-05-02')-new Date())/864e5)),wk=weakTopic(),uAv=esc(u.av||u.username[0].toUpperCase());
+    let h='';
+    if(S.scr==='home'){
+      h=`<div class="scr"><div class="row"><div class="row-l">${logo}<div><div class="brand">CONCEPT CLASH</div><div class="sub">NEET &amp; JEE 1v1</div></div></div>
+      <button class="pill-prof" data-a="nav" data-v="profile"><div class="av">${uAv}</div><div class="sub"><b style="color:#fff">${esc(u.username)}</b><br>${esc(u.exam)}</div></button></div>
+      <div class="hero"><div class="row"><span class="badge b-purp">${rankOf(st.xp||0)}</span><span class="badge b-blue">⚡ ${st.xp||0} XP</span></div><h2>Challenge friends. Master NCERT.</h2><p class="sub">10 / 15 / 20 / All MCQs • Live 1v1 Chat &amp; Battles</p><div class="stats3"><div><b>${st.matches||0}</b><span>Matches</span></div><div><b>${wr}%</b><span>Win Rate</span></div><div><b>${st.bestScore||0}</b><span>Best</span></div></div></div>
+      <div class="trk"><div class="row"><b class="sub" style="color:#fbbf24">🎯 DAILY STUDY TRACKER</b><span class="badge b-purp">🔥 ${tr.dayStk}d Streak</span></div>
+      <div class="row"><span class="sub">⏳ <b style="color:#f8fafc">${dLeft}d</b> to ${esc(u.exam)}</span><span class="sub">Target: <b style="color:#34d399">${tr.tScore||680}/${u.exam==='JEE'?300:720}</b></span></div>
+      <div class="row"><b style="font-size:1.02rem">${tr.qToday} / ${tr.goal} <span class="sub">Qs today</span></b><span class="sub">${tr.qToday>=tr.goal?'🏆 Goal Hit!':tAcc+'% Today Acc'}</span></div>
+      <div class="bar-bg"><div class="bar-in" style="width:${tPct}%"></div></div>
+      ${weekDots(tr)}
+      <div class="row"><span class="sub">Daily Goal:</span><div class="chips">${[20,30,50,100].map(g=>`<button class="chip ${tr.goal===g?'on':''}" data-a="goal" data-v="${g}">${g}</button>`).join('')}</div></div></div>
+      ${wk?`<div class="panel" style="border-color:rgba(244,63,94,.4)"><div class="row"><b class="sub" style="color:#fda4af">⚠️ WEAK TOPIC RADAR</b><span class="badge" style="background:rgba(244,63,94,.16);color:#fda4af;border:1px solid rgba(244,63,94,.35)">${wk.acc}% Acc</span></div><div class="row"><div><b>${esc(wk.topic)}</b><div class="sub">${wk.t} Qs attempted</div></div><button class="chip on" data-a="fixTop" data-v="${esc(wk.topic)}" data-c="${esc(wk.chId)}">Fix 10 Qs →</button></div></div>`:''}
+      <button class="act act-main" data-a="lob" data-v="create"><div class="ibox">⚔️</div><div class="act-txt"><b>Create Battle</b><span>Same or Different chapter</span></div><span>›</span></button>
+      <button class="act act-sec" data-a="nav" data-v="chat"><div class="ibox pr">💬</div><div class="act-txt"><b>1v1 Chat &amp; Challenge</b><span>Text students &amp; start live battles</span></div><span>›</span></button>
+      <button class="act act-sec" data-a="lob" data-v="join"><div class="ibox bl">🔑</div><div class="act-txt"><b>Join Battle</b><span>Enter room code</span></div><span>›</span></button>
+      <button class="act act-sec" data-a="lob" data-v="solo"><div class="ibox pr">📘</div><div class="act-txt"><b>Practice Solo</b><span>Choose 10 / 15 / 20 / All • Topic &amp; PYQ filter</span></div><span>›</span></button>
+      <button class="act act-sec" data-a="vault"><div class="ibox bl">🔖</div><div class="act-txt"><b>Revision Vault</b><span>${S.bm.length?S.bm.length+' saved PYQs &amp; NCERT mistakes':'Bookmark tricky Qs after a test to revise here'}</span></div><span>›</span></button>
+      <div class="demo-box"><b style="color:#fbbf24">⚡ Instant 1v1 Demo</b><p class="sub" style="color:#d1d5db">${esc(u.username)} vs Diya_Med • ${esc(getCh?.(S.c1)?.title||'Biology')}</p><button class="btn-blue" data-a="demo">Play Demo 1v1</button></div>
+      ${navBar('home',u.isGuest)}</div>`;
+    } else if(S.scr==='chat'){
+      if(!S.liveUser){
+        h=`<div class="scr"><div class="row"><h3>💬 Live Student Chat</h3></div><div class="panel" style="text-align:center;padding:24px 16px"><div style="font-size:2.4rem">💬</div><h3>Chat &amp; Battle Real Students</h3><p class="sub">Sign up or log in with email to see online students, text 1v1, and send live battle invites.</p><button class="btn-full" data-a="auOpen">Sign In / Create Account</button></div>${navBar('chat',u.isGuest)}</div>`;
+      } else if(!S.chatWith){
+        const others=S.students.filter(s=>s.uid!==S.liveUser.uid);
+        const onCnt=others.filter(s=>s.online).length;
+        h=`<div class="scr"><div class="row"><h3>💬 Live Chat</h3><span class="badge b-blue">${onCnt} online</span></div>
+        <div class="panel"><div class="sub">Tap any student to chat 1v1 or challenge them to a live battle.</div>
+        <div class="chat-list">${others.length?others.map(s=>`<button class="ch-item" data-a="openChat" data-v="${esc(s.uid)}"><div class="row"><div class="row-l"><div class="av">${esc((s.name||'S')[0].toUpperCase())}</div><div><b>${esc(s.name||'Student')}</b><div class="row-l" style="gap:5px"><span class="dot ${s.online?'on':''}"></span><span class="sub">${s.online?'Online now':'Offline'}</span></div></div></div><span class="badge b-purp">Chat →</span></div></button>`).join(''):`<div class="sub" style="text-align:center;padding:18px 0">No other students yet. Open this site on a second phone &amp; sign up to test!</div>`}</div></div>
+        ${navBar('chat',u.isGuest)}</div>`;
+      } else {
+        const s=S.students.find(x=>x.uid===S.chatWith.uid)||S.chatWith;
+        h=`<div class="scr" style="padding-bottom:78px"><div class="row"><button style="color:#34d399;font-weight:700" data-a="chatBack">← Students</button><div class="row-l" style="gap:6px"><span class="dot ${s.online?'on':''}"></span><b>${esc(s.name||'Student')}</b></div><button class="chip on" data-a="chatChal">⚔️ Battle</button></div>
+        <div id="chatMsgs" class="chat-msgs">${renderMsgsHtml()}</div></div>
+        <form id="chatF" class="chat-bar"><input id="chatInp" class="inp" placeholder="Message ${esc(s.name||'student')}..." autocomplete="off" /><button type="submit" class="chat-send">Send</button></form>`;
+      }
+    } else if(S.scr==='lobby'){
+      const curCh=getCh?.(S.c1),avail=curCh?filterQ(curCh.questions,S.flt,S.top).length:10,runN=S.qn==='all'?avail:Math.min(+S.qn||10,avail);
+      h=`<div class="scr"><div class="row"><button style="color:#34d399;font-weight:700" data-a="nav" data-v="home">← Home</button><h3>Battle Setup</h3><span class="badge b-blue">${esc(u.exam)}</span></div>
+      <div class="tabs">${[['create','Create'],['join','Join Code'],['solo','Solo']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-a="ltab" data-v="${k}">${l}</button>`).join('')}</div>`;
+      if(S.tab==='create'&&!S.wr){
+        h+=`<div class="panel"><b class="sub">1. MODE</b><div class="g2"><button class="mcard ${S.mode==='same'?'on':''}" data-a="md" data-v="same"><b>Same Chapter</b><span>Identical MCQs</span></button><button class="mcard ${S.mode==='different'?'on':''}" data-a="md" data-v="different"><b>Diff. Chapter</b><span>Balanced</span></button></div></div>
+        <div class="panel"><b class="sub">2. CHAPTER</b>${chList()}${S.mode==='different'&&CH.length?`<select id="c2s" class="inp">${CH.map(c=>`<option value="${c.id}" ${S.c2===c.id?'selected':''}>Opp: ${c.subject} — ${c.title}</option>`).join('')}</select>`:''}</div>
+        ${chInsightsAndOpts()}
+        <div class="panel"><b class="sub">4. OPPONENT LABEL (or share code)</b><input id="invi" class="inp" value="${esc(S.inv)}" placeholder="Username..." /><div class="chips">${RIV.map(r=>`<button class="chip ${S.inv===r.u?'on':''}" data-a="inv" data-v="${r.u}">@${r.u}</button>`).join('')}</div></div>
+        <button class="btn-full" data-a="gen">Generate Room Code (${runN} MCQs)</button>`;
+      } else if(S.tab==='create'&&S.wr){
+        const w=S.wr;
+        h+=`<div class="panel" style="text-align:center"><div class="code-box"><span class="sub">${w.live?'LIVE ROOM CODE':'ROOM CODE'}</span><div class="code-big">${w.code}</div><button class="chip" data-a="cp">Copy Code</button></div>
+        ${S.jn?`<div class="toast ok">✅ ${esc(S.jn)} joined the room!</div>`:w.live?`<div class="sub">Share this code (or challenge from Chat). Waiting for friend...</div>`:''}
+        <div class="row" style="justify-content:space-around"><div><b>${esc(u.username)}</b><div class="sub">${esc(w.host.chapterTitle)}</div></div><b style="color:#fbbf24">VS</b><div><b>${esc(S.jn||w.guest.username)}</b><div class="sub">${esc(w.guest.chapterTitle)}</div></div></div>
+        <div class="sub">${w.qn} MCQs • ${w.sec}s</div><button class="btn-full" data-a="go">Start 1v1 Battle</button><button class="btn-ghost" data-a="rst">Change</button></div>`;
+      } else if(S.tab==='join'){
+        h+=`<form id="jf" class="panel"><h3>Room Code</h3><input id="ji" class="inp inp-code" value="${esc(S.jc)}" placeholder="CC-4829" required />${S.jErr?`<div class="err">${esc(S.jErr)}</div>`:''}<button type="submit" class="btn-full">Enter Battle</button></form>`;
+      } else {
+        h+=`<div class="panel"><b class="sub">CHAPTER</b>${chList()}</div>${chInsightsAndOpts()}<button class="btn-full" data-a="solo">Start ${runN} MCQs (${runN*18}s Solo)</button>`;
+      }
+      h+=`</div>`;
+} else if(S.scr==='battle'){
+      const r=S.rm,solo=r.mode==='solo'||r.mode==='vault',tot=r.sec||MSEC,q2n=(r.q2||r.q1).length;
+      if(S.cd>0){
+        h=`<div class="cd-wrap"><span class="badge b-purp">${r.mode==='vault'?'REVISION VAULT':solo?'SOLO':r.live?'LIVE 1V1':'1V1'} • ${r.q1.length} MCQs</span><div class="cd-num">${S.cd}</div><h2>Get Ready, ${esc(u.username)}!</h2><p class="sub">${solo?esc(r.host.chapterTitle):esc(u.username)+' vs '+esc(r.guest.username)}</p></div>`;
+      } else {
+        const q=r.q1[S.qi],chObj=q._ch||getCh?.(r.host.chapterId),mi=metaInfo(q,chObj),s1=S.a1.reduce((s,x)=>s+x.pts,0);
+        const s2=r.live?(S.oppLive?.score||0):S.a2.reduce((s,x)=>s+x.pts,0);
+        const p2Pct=r.live?Math.round(((S.oppLive?.progress||0)/q2n)*100):Math.round((S.a2.length/q2n)*100);
+        h=`<div class="scr arena"><div class="panel"><div class="row"><button class="chip" data-a="quit">Quit</button><div id="tp" class="t-pill ${S.left<=30?'urg':''}">⏱ ${fmt(S.left)}</div><b>Q${S.qi+1}/${r.q1.length}</b></div><div class="bar-bg"><div id="tb" class="bar-in ${S.left<=30?'urg':''}" style="width:${(S.left/tot)*100}%"></div></div><div class="row"><div style="flex:1"><div class="row sub"><b>${esc(u.username)} ${S.stk>=2?`<span style="color:#fbbf24">🔥${S.stk}</span>`:''}</b><b style="color:#34d399">${s1}</b></div><div class="bar-bg"><div class="bar-in bl" style="width:${Math.round((S.a1.length/r.q1.length)*100)}%"></div></div></div>${!solo?`<div style="flex:1"><div class="row sub"><b id="p2s" style="color:#fbbf24">${s2}</b><b>${esc(r.guest.username)}</b></div><div class="bar-bg"><div id="p2b" class="bar-in pr" style="width:${p2Pct}%"></div></div></div>`:''}</div></div>
+        <div class="panel"><div class="row" style="flex-wrap:wrap;gap:6px"><div class="row-l" style="flex-wrap:wrap;gap:6px"><span class="badge b-purp">${esc((q.diff||'medium').toUpperCase())}</span>${mi.tags}</div><span class="sub">${esc(q._ch?.title||r.host.chapterTitle)}</span></div>
+        ${mi.topic?`<div style="background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.28);border-radius:10px;padding:7px 10px;font-size:.75rem;line-height:1.35"><b style="color:#34d399">📌 NCERT Topic: ${esc(mi.topic)}</b>${mi.yieldTxt?`<div class="sub" style="margin-top:2px">📊 ${esc(mi.yieldTxt)}</div>`:''}</div>`:''}
+        <b>${esc(q.q)}</b>
+        ${q.opts.map((o,i)=>`<button class="opt ${S.pk!==null?(i===q.ans?'ok':i===S.pk?'no':''):''}" ${S.pk!==null?'disabled':''} data-a="opt" data-v="${i}"><span class="opt-l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}
+        ${S.ts!==null?`<div class="toast ${S.ts>0?'ok':'no'}">${S.ts>0?'Correct! +'+S.ts+' pts (+4 NEET)':'Incorrect — 0 pts (-1 NEET)'}</div>`:''}</div></div>`;
+      }
+    } else if(S.scr==='results'&&S.res){
+      const rs=S.res,solo=rs.rm.mode==='solo'||rs.rm.mode==='vault',b=solo||rs.wn==='p1'?'win':rs.wn==='p2'?'loss':'draw';
+      const wrongList=rs.qs.filter((q,i)=>!rs.a1[i]?.ok),shown=S.rf==='wrong'?rs.qs.map((q,i)=>({q,i})).filter(x=>!rs.a1[x.i]?.ok):rs.qs.map((q,i)=>({q,i})),bmSet=new Set(S.bm);
+      h=`<div class="scr"><div class="banner ${b}"><h2>🏆 ${rs.rm.mode==='vault'?'VAULT DRILL DONE':solo?'SOLO COMPLETE':rs.wn==='p1'?'VICTORY!':rs.wn==='p2'?'DEFEAT':'DRAW!'}</h2><p class="sub" style="color:#e5e7eb">${rs.p1.correct}/${rs.qs.length} Correct • NEET Score: <b>${rs.p1.neet}/${rs.p1.maxNeet}</b>${rs.bestStk>=2?' • Best Streak 🔥'+rs.bestStk:''}</p></div>
+      <div class="${solo?'':'g2'}"><div class="panel"><span class="sub">${esc(u.username)}</span><b style="font-size:1.3rem;color:#34d399">${rs.p1.score} pts</b><span class="sub">NEET: ${rs.p1.neet}/${rs.p1.maxNeet} • Acc: ${rs.p1.acc}% • ${rs.p1.avgSec}s</span></div>${rs.p2?`<div class="panel"><span class="sub">${esc(rs.rm.guest.username)}</span><b style="font-size:1.3rem;color:#fbbf24">${rs.p2.score} pts</b><span class="sub">${rs.p2.isLive?`Answered: ${rs.p2.progress}/${rs.p2.total} • ${rs.p2.done?'Finished':'Still playing...'}`:`NEET: ${rs.p2.neet}/${rs.p2.maxNeet} • Acc: ${rs.p2.acc}% • ${rs.p2.avgSec}s`}</span></div>`:''}</div>
+      <div class="g2"><button class="btn-full" data-a="rem">⚔️ Rematch</button><button class="btn-ghost" data-a="nav" data-v="home">Home</button></div>
+      <div class="row"><h3>Explanations</h3>${wrongList.length?`<button class="chip" data-a="bmWrong">🔖 Save ${wrongList.length} Wrong</button>`:''}</div>
+      <div class="chips"><button class="chip ${S.rf==='all'?'on':''}" data-a="rf" data-v="all">All (${rs.qs.length})</button><button class="chip ${S.rf==='wrong'?'on':''}" data-a="rf" data-v="wrong">Wrong Only (${wrongList.length})</button></div>
+      ${shown.length?shown.map(({q,i})=>{const a=rs.a1[i],chObj=q._ch||getCh?.(rs.rm.host.chapterId),mi=metaInfo(q,chObj),saved=bmSet.has(q.id);return `<div class="panel"><div class="row"><span class="sub">Q${i+1}</span><div class="row-l" style="flex-wrap:wrap;gap:4px">${mi.tags}<button class="chip ${saved?'on':''}" data-a="bm" data-v="${esc(q.id)}">${saved?'🔖 Saved':'🔖 Save'}</button><b style="color:${a?.ok?'#34d399':'#fb7185'}">${a?.ok?'+'+a.pts:'0'} pts</b></div></div>${mi.topic?`<div class="sub" style="color:#34d399">📌 ${esc(mi.topic)}${mi.yieldTxt?' • '+mi.yieldTxt:''}</div>`:''}<b>${esc(q.q)}</b><div class="sub">Yours: ${a?esc(q.opts[a.picked]):'Unattempted'}${!a?.ok?' | Ans: '+esc(q.opts[q.ans]):''}</div><p class="exp">${esc(mi.cleanExp)}</p></div>`;}).join(''):`<div class="panel"><p class="sub">Zero mistakes! Clean sweep! 🔥</p></div>`}</div>`;
+    } else if(S.scr==='profile'){
+      const tEntries=Object.entries(S.tp||{}).sort((a,b)=>b[1].t-a[1].t).slice(0,6),tOpts=u.exam==='JEE'?[180,220,250,280]:[600,650,680,700];
+      h=`<div class="scr"><div class="row"><button style="color:#34d399;font-weight:700" data-a="nav" data-v="home">← Back</button><h3>Profile</h3><button style="color:#fbbf24;font-weight:700" data-a="auOpen">${u.isGuest?'Sign In':'Account'}</button></div>
+      <div class="panel" style="text-align:center"><div class="av av-lg">${uAv}</div><h3>${esc(u.username)}</h3>${u.email?`<div class="sub">${esc(u.email)}</div>`:''}<div class="chips" style="justify-content:center"><span class="badge b-blue">${esc(u.exam)}</span><span class="badge b-purp">${rankOf(st.xp||0)}</span></div>
+      <div class="chips" style="justify-content:center;margin-top:4px">${AVS.map(ic=>`<button class="chip ${(u.av||'🩺')===ic?'on':''}" data-a="av" data-v="${ic}">${ic}</button>`).join('')}</div></div>
+      <div class="g2"><div class="panel"><b>${st.matches||0}</b><span class="sub">Battles</span></div><div class="panel"><b>${st.wins||0}</b><span class="sub">Wins</span></div><div class="panel"><b>${st.xp||0}</b><span class="sub">XP</span></div><div class="panel"><b>${st.bestScore||0}</b><span class="sub">Best</span></div></div>
+      <div class="panel"><b class="sub" style="color:#fbbf24">TODAY'S PROGRESS &amp; TARGET</b><div class="row"><b>${tr.qToday} / ${tr.goal} Qs</b><span class="badge b-purp">🔥 ${tr.dayStk} Day Streak</span></div><div class="bar-bg"><div class="bar-in" style="width:${tPct}%"></div></div>${weekDots(tr)}
+      <div class="row"><span class="sub">Exam Date:</span><input id="exD" type="date" class="inp" style="width:auto;padding:6px 9px;font-size:.8rem" value="${esc(tr.exDate||'2027-05-02')}" /></div>
+      <div class="row"><span class="sub">Target Score:</span><div class="chips">${tOpts.map(sc=>`<button class="chip ${(tr.tScore||680)===sc?'on':''}" data-a="tsc" data-v="${sc}">${sc}</button>`).join('')}</div></div></div>
+      ${tEntries.length?`<div class="panel"><b class="sub" style="color:#34d399">TOPIC MASTERY</b>${tEntries.map(([tp,v])=>{const pc=Math.round((v.ok/v.t)*100);return `<div class="row"><span class="sub" style="color:#f8fafc">${esc(tp)}</span><span class="badge ${pc>=75?'b-purp':'b-blue'}">${pc}% (${v.ok}/${v.t})</span></div>`;}).join('')}</div>`:''}
+      ${navBar('profile',u.isGuest)}</div>`;
+    }
+    if(S.au){
+      h+=`<div class="modal-bg" data-a="auX"><div class="modal" onclick="event.stopPropagation()"><div class="row"><h3>${u.isGuest?'Account':esc(u.username)}</h3><button data-a="auX">✕</button></div>
+      ${!u.isGuest?`<div class="sub">${esc(u.email||'Signed in')}</div><button class="btn-ghost" data-a="out">Log Out</button>`:`<div class="tabs"><button class="${S.at==='reg'?'on':''}" data-a="at" data-v="reg">Sign Up</button><button class="${S.at==='log'?'on':''}" data-a="at" data-v="log">Log In</button></div>
+      <form id="af" style="display:flex;flex-direction:column;gap:9px">${S.at==='reg'?`<input id="auN" class="inp" placeholder="Student Name (e.g. Aarav)" required />`:''}<input id="auE" type="email" class="inp" placeholder="Email address" required /><input id="auP" type="password" class="inp" placeholder="Password (6+ chars)" minlength="6" required />${S.at==='reg'?`<div class="g2">${['NEET','JEE'].map(e=>`<button type="button" class="mcard ${S.ae===e?'on':''}" data-a="ae" data-v="${e}"><b>${e}</b></button>`).join('')}</div>`:''}${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button type="submit" class="btn-full" ${S.busy?'disabled':''}>${S.busy?'Please wait...':S.at==='reg'?'Create Account':'Log In'}</button></form><button class="btn-ghost" data-a="gst">Continue as Guest</button>`}</div></div>`;
+    }
+    $('root').innerHTML=h;
+    if(S.scr==='chat'&&S.chatWith){const box=$('chatMsgs');if(box)box.scrollTop=box.scrollHeight;}
+    if($('invi'))$('invi').oninput=e=>{S.inv=e.target.value;};
+    if($('c2s'))$('c2s').onchange=e=>{S.c2=e.target.value;};
+    if($('ji'))$('ji').oninput=e=>{S.jc=e.target.value.toUpperCase();};
+    if($('exD'))$('exD').onchange=e=>{S.trk.exDate=e.target.value;save(TK,S.trk);render();};
+    if($('chatF'))$('chatF').onsubmit=async e=>{
+      e.preventDefault();const inp=$('chatInp'),txt=inp.value.trim();if(!txt||!S.chatWith)return;
+      inp.value='';try{await window.Live.sendMessage(S.chatWith.uid,txt);}catch(err){alert(err.message||'Could not send.');}
+    };
+    if($('jf'))$('jf').onsubmit=e=>{
+      e.preventDefault();const c=S.jc.trim().toUpperCase();
+      if(window.Live&&S.liveUser){enterLiveRoom(c);return;}
+      const ex=load(RK,{})[c];if(ex){if(typeof BroadcastChannel!=='undefined'){const b=new BroadcastChannel('cc_'+c);b.postMessage({t:'J',u:u.username});b.close();}start({...ex,rem:true,q1:ex.q2,q2:ex.q1,host:{...ex.guest,username:u.username},guest:{...ex.host,isBot:false}});}else{const r=mkRoom('same',S.c1,S.c1,'Rohan_JEE',S.qn,S.flt,S.top);if(r){r.code=c||'CC-LIVE';start(r);}}
+    };
+    if($('af'))$('af').onsubmit=async e=>{
+      e.preventDefault();if(!window.Live){S.err='Firebase still loading, try again in 2 sec.';return render();}
+      const em=$('auE').value.trim(),pw=$('auP').value,nm=$('auN')?.value.trim()||'';
+      S.busy=true;S.err='';render();
+      try{
+        if(S.at==='reg'){
+          if(nm.length<2){S.busy=false;S.err='Name must be 2+ chars.';return render();}
+          await window.Live.signUp(em,pw,nm);
+          const nu={username:nm,email:em,exam:S.ae,av:S.user.av||'🩺',isGuest:false,stats:{matches:0,wins:0,xp:100,bestScore:0}};
+          S.user=nu;save(SK,nu);
+        } else {
+          await window.Live.signIn(em,pw);
+        }
+        S.au=false;S.busy=false;render();
+      }catch(err){S.busy=false;S.err=authErr(err);render();}
+    };
+  }
+
+  $('root').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+    if(a==='nav'){clr();clrChat();S.chatWith=null;S.scr=v;render();}
+    else if(a==='openChat'){const st=S.students.find(x=>x.uid===v);if(st)openChat(st);}
+    else if(a==='chatBack'){clrChat();S.chatWith=null;S.msgs=[];render();}
+    else if(a==='chatChal'&&S.chatWith&&window.Live&&S.liveUser){
+      const r=mkRoom('same',S.c1,S.c1,S.chatWith.name,S.qn,S.flt,S.top);if(!r)return;
+      try{
+        await publishLiveRoom(r);
+        await window.Live.sendMessage(S.chatWith.uid,`⚔️ Battle Invite (${r.qn} MCQs • ${r.host.chapterTitle})`,{type:'battle_invite',roomCode:r.code});
+        clrChat();S.chatWith=null;S.jn=null;S.wr=r;S.tab='create';S.scr='lobby';watchLiveBattle(r.code);render();
+      }catch(err){alert(err.message||'Could not create battle.');}
+    }
+    else if(a==='joinInv'){clrChat();S.chatWith=null;await enterLiveRoom(v);}
+    else if(a==='lob'){clrBt();S.tab=v;S.wr=null;S.jErr='';S.scr='lobby';render();}
+    else if(a==='ltab'){clrBt();S.tab=v;S.wr=null;S.jErr='';render();}
+    else if(a==='md'){S.mode=v;render();}
+    else if(a==='c1'){S.c1=v;S.top='all';render();}
+    else if(a==='qn'){S.qn=v==='all'?'all':+v;render();}
+    else if(a==='flt'){S.flt=v;render();}
+    else if(a==='top'){S.top=v;render();}
+    else if(a==='rf'){S.rf=v;render();}
+    else if(a==='goal'){S.trk.goal=+v;save(TK,S.trk);render();}
+    else if(a==='tsc'){S.trk.tScore=+v;save(TK,S.trk);render();}
+    else if(a==='av'){S.user.av=v;save(SK,S.user);render();}
+    else if(a==='fixTop'){const cid=b.dataset.c||S.c1;start(mkRoom('solo',cid,cid,'',10,'all',v));}
+    else if(a==='inv'){S.inv=v;render();}
+    else if(a==='rst'){clrBt();S.wr=null;render();}
+    else if(a==='demo')start(mkRoom('demo',S.c1,S.c1,'Diya_Med',S.qn,S.flt,S.top));
+    else if(a==='vault'){const r=mkVaultRoom();if(r)start(r);else alert('Save tricky or wrong questions after any quiz to unlock your Revision Vault!');}
+    else if(a==='gen'){
+      S.jn=null;S.wr=mkRoom(S.mode,S.c1,S.c2,S.inv,S.qn,S.flt,S.top);
+      if(S.wr&&window.Live&&S.liveUser){
+        try{await publishLiveRoom(S.wr);watchLiveBattle(S.wr.code);}catch(err){alert('Live room error: '+err.message);}
+      } else if(S.wr&&typeof BroadcastChannel!=='undefined'){
+        const w=new BroadcastChannel('cc_'+S.wr.code);w.onmessage=ev=>{if(ev.data?.t==='J'){S.jn=ev.data.u;render();}};
+      }
+      render();
+    }
+    else if(a==='cp'){navigator.clipboard?.writeText(S.wr.code);b.textContent='Copied!';}
+    else if(a==='go'){
+      if(S.wr.live){S.oppLive=S.jn?{name:S.jn,score:0,progress:0,done:false}:null;start({...S.wr,live:true,guest:{...S.wr.guest,username:S.jn||S.wr.guest.username,isBot:false}});}
+      else start(S.jn?{...S.wr,rem:true,guest:{...S.wr.guest,username:S.jn,isBot:false}}:S.wr);
+    }
+    else if(a==='solo')start(mkRoom('solo',S.c1,S.c1,'',S.qn,S.flt,S.top));
+    else if(a==='quit'){clr();S.scr='home';render();}
+    else if(a==='bm'){const s=new Set(S.bm);if(s.has(v))s.delete(v);else s.add(v);S.bm=[...s];save(BK,S.bm);render();}
+    else if(a==='bmWrong'&&S.res){const s=new Set(S.bm);S.res.qs.forEach((q,i)=>{if(!S.res.a1[i]?.ok)s.add(q.id);});S.bm=[...s];save(BK,S.bm);render();}
+    else if(a==='opt'&&S.pk===null){
+      const i=+v,q=S.rm.q1[S.qi],sec=+((Date.now()-S.qs)/1000).toFixed(1),ok=i===q.ans,pts=cPts(ok,sec);
+      S.pk=i;S.ts=pts;S.stk=ok?S.stk+1:0;S.bestStk=Math.max(S.bestStk,S.stk);
+      S.a1.push({id:q.id,picked:i,ok,sec,pts});
+      if(S.rm.live&&window.Live&&S.liveUser){window.Live.updateScore(S.rm.code,S.a1.reduce((s,x)=>s+x.pts,0),S.a1.length,false);}
+      else if(ch&&S.rm.rem)ch.postMessage({t:'P',a:S.a1});
+      render();
+      setTimeout(()=>{S.pk=null;S.ts=null;if(S.qi+1<S.rm.q1.length){S.qi++;S.qs=Date.now();render();}else end();},650);
+    }
+    else if(a==='rem'){const r=S.res.rm;clrBt();start(r.mode==='vault'?mkVaultRoom():mkRoom(r.mode,r.host.chapterId,r.guest?.chapterId||r.host.chapterId,r.guest?.username||'',r.qn||S.qn,r.flt||S.flt,r.top||S.top));}
+    else if(a==='auOpen'){S.au=true;S.err='';render();}
+    else if(a==='auX'){S.au=false;render();}
+    else if(a==='at'){S.at=v;S.err='';render();}
+    else if(a==='ae'){S.ae=v;render();}
+    else if(a==='gst'){S.au=false;render();}
+    else if(a==='out'){try{if(window.Live)await window.Live.logout();}catch{}localStorage.removeItem(SK);S.user={...GUEST};S.au=false;S.scr='home';render();}
+  });
+  render();
+})();
+// END OF APP
