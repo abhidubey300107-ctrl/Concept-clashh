@@ -192,7 +192,16 @@
         if(!prev||prev.score!==opp.score||prev.progress!==opp.progress||prev.done!==opp.done){
           S.oppLive=opp;
           S.res.p2={score:opp.score||0,progress:opp.progress||0,done:!!opp.done,total:(S.res.rm.q2||S.res.rm.q1).length,isLive:true};
-          S.res.wn=win(S.res.p1,S.res.p2);render();
+          if(S.res.p2.done){
+            S.res.wn=win(S.res.p1,S.res.p2);
+            if(!S.res.counted){
+              S.res.counted=true;
+              const ok=S.res.wn==='p1',st=S.user.stats||{};
+              S.user.stats={matches:(st.matches||0)+1,wins:(st.wins||0)+(ok?1:0),xp:(st.xp||0)+Math.round(S.res.p1.score/10)+(ok?50:15),bestScore:Math.max(st.bestScore||0,S.res.p1.score)};
+              save(SK,S.user);
+            }
+          }
+          render();
         }
       }
     });
