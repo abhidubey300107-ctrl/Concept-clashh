@@ -288,7 +288,7 @@
       r.q1.forEach((q,i)=>{const a=S.a1[i],k=parseMeta(q).topic;if(a&&k){if(!tp[k])tp[k]={t:0,ok:0,chId:q._ch?.id||r.host.chapterId};tp[k].t++;if(a.ok)tp[k].ok++;tp[k].chId=q._ch?.id||r.host.chapterId;}});
       save(TPK,tp);S.tp=tp;
     }
-    S.res={rm:r,qs:r.q1,a1:S.a1,a2:S.a2,p1,p2,wn,bestStk:S.bestStk};S.scr='results';render();
+   S.res={rm:r,qs:r.q1,a1:S.a1,a2:S.a2,p1,p2,wn,bestStk:S.bestStk,counted:!waiting};S.scr='results';render();
   }
 
   const logo=`<svg width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M32 4L56 14V30C56 44.5 45.8 56.2 32 60C18.2 56.2 8 44.5 8 30V14L32 4Z" fill="#0A0D10" stroke="#10B981" stroke-width="3"/><path d="M35 16L22 34H32L29 48L42 30H32L35 16Z" fill="#FBBF24"/></svg>`;
