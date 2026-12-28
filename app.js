@@ -499,7 +499,7 @@
     }
     else if(a==='rem'){const r=S.res.rm;clrBt();start(r.mode==='vault'?mkVaultRoom():mkRoom(r.mode,r.host.chapterId,r.guest?.chapterId||r.host.chapterId,r.guest?.username||'',r.qn||S.qn,r.flt||S.flt,r.top||S.top));}
     else if(a==='auOpen'){S.au=true;S.err='';render();}
-    else if(a==='auX'){S.au=false;render();}
+    else if(a==='auX'){if(b.classList.contains('modal-bg')&&e.target!==b)return;S.au=false;render();}
     else if(a==='at'){S.at=v;S.err='';render();}
     else if(a==='ae'){S.ae=v;render();}
     else if(a==='gst'){S.au=false;render();}
