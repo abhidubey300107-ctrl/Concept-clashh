@@ -264,8 +264,9 @@
       if($('p2s'))$('p2s').textContent=S.oppLive.score||0;
       if($('p2b'))$('p2b').style.width=Math.round(((S.oppLive.progress||0)/q2n)*100)+'%';
     } else {
-      if($('p2s'))$('p2s').textContent=S.a2.reduce((s,x)=>s+x.pts,0);
-      if($('p2b'))$('p2b').style.width=Math.round((S.a2.length/q2n)*100)+'%';
+      const a2d=S.a2.filter(Boolean);
+      if($('p2s'))$('p2s').textContent=a2d.reduce((s,x)=>s+x.pts,0);
+      if($('p2b'))$('p2b').style.width=Math.round((a2d.length/q2n)*100)+'%';
     }
   }
   function end(){
