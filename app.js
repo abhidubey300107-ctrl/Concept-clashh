@@ -101,8 +101,14 @@
     liveUser:null,students:[],chatWith:null,msgs:[],oppLive:null,jErr:''
   };
 
-  let tIv=null,bIv=null,cdT=null,ch=null,stUnsub=null,chatUnsub=null,btUnsub=null,liveInit=false;
-  const clrB=()=>{clearInterval(tIv);clearInterval(bIv);clearTimeout(cdT);if(ch){ch.close();ch=null;}};
+  let tIv=null,bIv=null,cdT=null,nT=null,ch=null,stUnsub=null,chatUnsub=null,btUnsub=null,liveInit=false;
+  const clrB=()=>{clearInterval(tIv);clearInterval(bIv);clearTimeout(cdT);clearTimeout(nT);if(ch){ch.close();ch=null;}};
+  const nextUnans=(from)=>{
+    const n=S.rm.q1.length;
+    for(let i=from+1;i<n;i++)if(!S.a1[i])return i;
+    for(let i=0;i<from;i++)if(!S.a1[i])return i;
+    return -1;
+  };
   const clrBt=()=>{if(btUnsub){btUnsub();btUnsub=null;}};
   const clrChat=()=>{if(chatUnsub){chatUnsub();chatUnsub=null;}};
   const clr=()=>{clrB();clrBt();};
