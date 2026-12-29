@@ -530,7 +530,8 @@ window.EXTRA_CHAPTERS.push({
     ['Interfascicular cambium is present between:',['Primary xylem and primary phloem','Pericycle and endodermis','Two vascular bundles','Secondary xylem and secondary phloem'],2,'[Topic: Secondary Growth | NEET 2022 Phase 2] Medullary ray cells situated between two vascular bundles become meristematic to form interfascicular cambium.','easy'],
     ['Match List-I with List-II: (a) Cells with active cell division - (i) Vascular tissues; (b) Similar cells in structure & function - (ii) Meristematic tissue; (c) Different types of cells - (iii) Sclereids; (d) Dead cells with thick walls & narrow lumen - (iv) Simple tissue',['(a)-(ii), (b)-(iv), (c)-(i), (d)-(iii)','(a)-(iv), (b)-(iii), (c)-(ii), (d)-(i)','(a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)','(a)-(iii), (b)-(ii), (c)-(iv), (d)-(i)'],0,'[Topic: Plant Tissues | NEET 2021] Active division = meristematic (ii); similar cells = simple (iv); different cells = vascular/complex (i); dead thickened lumen = sclereids (iii).','easy'],
     ['Match List-I with List-II: (a) Lenticels - (i) Phellogen; (b) Cork cambium - (ii) Suberin deposition; (c) Secondary cortex - (iii) Exchange of gases; (d) Cork - (iv) Phelloderm',['(a)-(iv), (b)-(i), (c)-(iii), (d)-(ii)','(a)-(iii), (b)-(i), (c)-(iv), (d)-(ii)','(a)-(ii), (b)-(iii), (c)-(iv), (d)-(i)','(a)-(iv), (b)-(ii), (c)-(i), (d)-(iii)'],1,'[Topic: Secondary Growth | NEET 2021] Lenticels = gas exchange (iii); cork cambium = phellogen (i); secondary cortex = phelloderm (iv); cork = suberin (ii).','easy'],
-    ['Select the correct pair:',['Large colourless empty cells
+    ]
+});
 window.EXTRA_CHAPTERS.push({
   id:'bio-structural-organisation-animals',
   subject:'Biology',
