@@ -392,6 +392,7 @@
         <b>${esc(q.q)}</b>
         ${q.opts.map((o,i)=>`<button class="opt ${locked?(i===q.ans?'ok':i===shownPk?'no':''):''}" ${locked?'disabled':''} data-a="opt" data-v="${i}"><span class="opt-l">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}
         ${shownTs!==null?`<div class="toast ${shownTs>0?'ok':'no'}">${shownTs>0?'Correct! +'+shownTs+' pts (+4 NEET)':'Incorrect — 0 pts (-1 NEET)'}</div>`:''}
+${r.mode==='vault'&&mi.cleanExp?`<details class="exp-wrap" ${locked?'open':''}><summary>💡 First think, then tap to reveal answer &amp; explanation</summary><div class="exp"><span class="exp-ans">Ans: ${'ABCD'[q.ans]} — ${esc(q.opts[q.ans])}</span>${esc(mi.cleanExp)}</div></details>`:''}
         <div class="g2" style="margin-top:4px"><button class="btn-ghost" data-a="prevQ" ${S.qi===0?'disabled':''} style="${S.qi===0?'opacity:.45':''}">← Previous</button><button class="btn-blue" data-a="skipQ">${curAns?(isLast&&unans>0?'Next Unanswered':isLast?'Finish':'Next →'):(isLast&&unans>1?'Skip & Review':isLast?'Skip & Finish':'Skip →')}</button></div>
         ${(skipCnt>0||isLast)?`<button class="btn-ghost" data-a="finishQ">Submit Test (${a1d.length}/${r.q1.length} answered${skipCnt?` • ${skipCnt} skipped`:''})</button>`:''}</div></div>`;
       }
