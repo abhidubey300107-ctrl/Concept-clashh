@@ -525,7 +525,7 @@ ${r.mode==='vault'&&mi.cleanExp?`<details class="exp-wrap" ${locked?'open':''}><
       if(S.rm.live&&window.Live&&S.liveUser){window.Live.updateScore(S.rm.code,a1d.reduce((s,x)=>s+x.pts,0),a1d.length,false);}
       else if(ch&&S.rm.rem)ch.postMessage({t:'P',a:S.a1});
       render();
-      nT=setTimeout(()=>{S.pk=null;S.ts=null;const nx=nextUnans(S.qi);if(nx!==-1){S.qi=nx;S.qs=Date.now();render();}else end();},650);
+      if(S.rm.mode!=='vault')nT=setTimeout(()=>{S.pk=null;S.ts=null;const nx=nextUnans(S.qi);if(nx!==-1){S.qi=nx;S.qs=Date.now();render();}else end();},650);
     }
     else if(a==='rem'){const r=S.res.rm;clrBt();start(r.mode==='vault'?mkVaultRoom():mkRoom(r.mode,r.host.chapterId,r.guest?.chapterId||r.host.chapterId,r.guest?.username||'',r.qn||S.qn,r.flt||S.flt,r.top||S.top));}
     else if(a==='auOpen'){S.au=true;S.err='';render();}
